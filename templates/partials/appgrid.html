@@ -1,0 +1,84 @@
+<!-- templates/partials/appgrid.html -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3 p-3">
+
+  <a class="tile group" href="{% url 'dataentry:entrada_rapida' %}">
+    <span class="icon-badge bg-amber-50 text-amber-700 border-amber-200">⚡️</span>
+    <div>
+      <div class="font-medium">Entrada rápida</div>
+      <div class="text-xs text-slate-500">Captura ágil de eventos</div>
+    </div>
+  </a>
+
+  <a class="tile group" href="{% url 'dataentry:entrada_lotes' %}">
+    <span class="icon-badge bg-sky-50 text-sky-700 border-sky-200">⬆️</span>
+    <div>
+      <div class="font-medium">Entrada por lotes</div>
+      <div class="text-xs text-slate-500">Carga masiva de datos</div>
+    </div>
+  </a>
+
+  <a class="tile group" href="{% url 'animals:hembras_list' %}">
+    <span class="icon-badge bg-rose-50 text-rose-700 border-rose-200">🐖</span>
+    <div>
+      <div class="font-medium">Hembras</div>
+      <div class="text-xs text-slate-500">Archivo y eventos</div>
+    </div>
+  </a>
+
+  <a class="tile group" href="{% url 'animals:machos_list' %}">
+    <span class="icon-badge bg-indigo-50 text-indigo-700 border-indigo-200">🐗</span>
+    <div>
+      <div class="font-medium">Machos</div>
+      <div class="text-xs text-slate-500">Cubriciones y semen</div>
+    </div>
+  </a>
+
+  <a class="tile group" href="{% url 'animals:individuos_list' %}">
+    <span class="icon-badge bg-emerald-50 text-emerald-700 border-emerald-200">🐽</span>
+    <div>
+      <div class="font-medium">Individuos</div>
+      <div class="text-xs text-slate-500">Seguimiento individual</div>
+    </div>
+  </a>
+
+  <a class="tile group" href="{% url 'animals:semen_list' %}">
+    <span class="icon-badge bg-cyan-50 text-cyan-700 border-cyan-200">🧪</span>
+    <div>
+      <div class="font-medium">Semen</div>
+      <div class="text-xs text-slate-500">Inventario de dosis</div>
+    </div>
+  </a>
+
+  <a class="tile group" href="{% url 'groups:list' %}">
+    <span class="icon-badge bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200">🗂️</span>
+    <div>
+      <div class="font-medium">Grupos / Lotes</div>
+      <div class="text-xs text-slate-500">Movimientos y costos</div>
+    </div>
+  </a>
+    
+    <a class="tile group" href="{% url 'feed:home' %}">
+  <span class="icon-badge bg-amber-50 text-amber-700 border-amber-200">🌾</span>
+  <div>
+    <div class="font-medium">Alimentación</div>
+    <div class="text-xs text-slate-500">Operaciones de alimento</div>
+  </div>
+</a>
+
+  <a class="tile group" href="{% url 'reports:kpis' %}">
+  <span class="icon-badge bg-lime-50 text-lime-700 border-lime-200">📈</span>
+  <div>
+    <div class="font-medium">KPIs</div>
+    <div class="text-xs text-slate-500">Indicadores y paneles</div>
+  </div>
+</a>
+
+<a class="tile group" href="{% url 'reports:report_produccion' %}">
+  <span class="icon-badge bg-emerald-50 text-emerald-700 border-emerald-200">🏭</span>
+  <div>
+    <div class="font-medium">Producción</div>
+    <div class="text-xs text-slate-500">Resumen de producción</div>
+  </div>
+</a>
+
+</div>

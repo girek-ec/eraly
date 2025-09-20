@@ -1,0 +1,72 @@
+[
+  {
+    "model": "animals.hembra",
+    "pk": 1,
+    "fields": {
+      "codigo": "H001",
+      "fecha_nacimiento": "2022-03-15",
+      "genetica": "Yorkshire",
+      "origen": "Granja Local",
+      "estado_fisiologico": "Gestante",
+      "partos_anteriores": 2,
+      "comentario": "Hembra de alto rendimiento"
+    }
+  },
+  {
+    "model": "animals.hembra",
+    "pk": 2,
+    "fields": {
+      "codigo": "H002",
+      "fecha_nacimiento": "2023-01-20",
+      "genetica": "Landrace",
+      "origen": "Proveedor Externo",
+      "estado_fisiologico": "Servida",
+      "partos_anteriores": 0,
+      "comentario": "Recién incorporada"
+    }
+  },
+  {
+    "model": "animals.macho",
+    "pk": 1,
+    "fields": {
+      "codigo": "M001",
+      "fecha_nacimiento": "2021-07-05",
+      "genetica": "Duroc",
+      "origen": "Granja Local",
+      "comentario": "Macho para cubrición natural"
+    }
+  },
+  {
+    "model": "animals.semen",
+    "pk": 1,
+    "fields": {
+      "codigo": "S001",
+      "macho_origen": 1,
+      "fecha_recoleccion": "2024-12-01",
+      "dosis_disponibles": 25,
+      "comentario": "Primer lote recolectado"
+    }
+  },
+  {
+    "model": "animals.individuo",
+    "pk": 1,
+    "fields": {
+      "codigo": "I001",
+      "fecha_nacimiento": "2024-06-05",
+      "padre": 1,
+      "madre": 1,
+      "peso_inicial": 1.5,
+      "comentario": "Lechón sano, parte de la camada 2024-06"
+    }
+  },
+  {
+    "model": "groups.grupo",
+    "pk": 1,
+    "fields": {
+      "codigo": "L001",
+      "descripcion": "Lote de engorde Julio 2024",
+      "fecha_inicio": "2024-07-01",
+      "comentario": "30 lechones destetados ingresados"
+    }
+  }
+]

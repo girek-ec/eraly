@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load ui_extras %}
+{% block content %}
+
+<div class="max-w-5xl mx-auto">
+  <!-- Header -->
+  <header class="mb-4">
+    <h1 class="text-xl md:text-2xl font-semibold text-slate-800 flex items-center gap-2">
+      {% if icon %}<span class="text-2xl">{{ icon }}</span>{% endif %}
+      {{ title|default:"Formulario" }}
+    </h1>
+    {% if subtitle %}<p class="text-slate-500 text-sm mt-1">{{ subtitle }}</p>{% endif %}
+  </header>
+
+  <!-- Card -->
+  <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <form method="post" novalidate class="form-card">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="p-3 md:p-4 bg-rose-50 text-rose-800 text-sm rounded-t-2xl">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+     <!-- PRIMERA FILA · campos clave (si existen) -->
+<div class="p-4 md:p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4 border-b border-slate-100">
+  {% for pair in 'fecha,Fecha;turno,Turno;grupo,Lote;lote,Lote (texto);racion,Ración;descripcion,Descripción;proveedor,Proveedor;documento,Documento'|split:';' %}
+    {% with parts=pair|split:',' %}
+      {% with fname=parts.0 flabel=parts.1 field=form|get:parts.0 %}
+        {% if field %}
+          <div>
+            <label class="form-label" for="{{ field.id_for_label }}">{{ flabel }}</label>
+            {{ field }}
+          </div>
+        {% endif %}
+      {% endwith %}
+    {% endwith %}
+  {% endfor %}
+</div>
+
+
+      <!-- RESTO DE CAMPOS en grid compacto -->
+      <div class="p-4 md:p-6 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+        {% for field in form.visible_fields %}
+          {% if field.name not in 'fecha,turno,grupo,lote,racion,descripcion,proveedor,documento' %}
+            <div class="{% if field.name in 'observacion,comentario,nota,notas' %} md:col-span-2 {% endif %}">
+              <label class="form-label" for="{{ field.id_for_label }}">
+                {{ field.label }}{% if field.field.required %} <span class="text-rose-500">*</span>{% endif %}
+              </label>
+              {{ field }}
+              {% if field.help_text %}<p class="form-help">{{ field.help_text }}</p>{% endif %}
+              {% if field.errors %}<p class="form-error">{{ field.errors|striptags }}</p>{% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      <!-- Actions -->
+      <div class="px-4 md:px-6 py-4 border-t border-slate-200 flex items-center gap-2">
+        <button type="submit" class="btn-primary">
+          {{ submit_label|default:"Guardar" }}
+        </button>
+        <a href="{{ cancel_url|default:'javascript:history.back()' }}" class="btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+/* ——— Inputs compactos universales ——— */
+.form-card input[type="text"],
+.form-card input[type="number"],
+.form-card input[type="date"],
+.form-card input[type="datetime-local"],
+.form-card select,
+.form-card textarea{
+  width:100%;
+  border:1px solid rgb(226 232 240);
+  background: rgb(248 250 252);
+  border-radius: .75rem;          /* rounded-xl */
+  padding: .55rem .75rem;         /* compacto */
+  font-size: .9rem;
+  outline: none;
+}
+.form-card textarea{ min-height: 2.4rem; }
+.form-card input:focus,
+.form-card select:focus,
+.form-card textarea:focus{
+  border-color: rgb(5 150 105);   /* emerald-600 */
+  box-shadow: 0 0 0 3px rgba(5,150,105,.12);
+  background: white;
+}
+.form-label{ display:block; font-size:.8rem; color:rgb(71 85 105); margin:0 0 .35rem .1rem; }
+.form-help{ font-size:.72rem; color:rgb(100 116 139); margin-top:.25rem; }
+.form-error{ font-size:.78rem; color:rgb(185 28 28); margin-top:.25rem; }
+
+/* Botones */
+.btn-primary{
+  background: rgb(16 185 129);
+  color:white; font-weight:600;
+  border-radius: .9rem; padding:.55rem .9rem;
+}
+.btn-primary:hover{ background: rgb(5 150 105); }
+.btn-secondary{
+  border:1px solid rgb(203 213 225);
+  color:rgb(51 65 85); background:white;
+  border-radius:.9rem; padding:.5rem .85rem;
+}
+.btn-secondary:hover{ background: rgb(248 250 252); }
+
+/* Print (A4 compacto) */
+@media print{
+  .btn-primary,.btn-secondary{ display:none !important; }
+  .form-card{ box-shadow:none !important; }
+  .form-card input,.form-card select,.form-card textarea{
+    padding: .45rem .6rem; font-size: .85rem;
+  }
+}
+</style>
+
+<!-- Auto-cálculo de costo_total si hay precio_unitario y cantidad_kg -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector(".form-card form") || document.querySelector("form");
+  if (!form) return;
+
+  const byName = (n) => form.querySelector(`[name="${n}"]`);
+  const pu   = byName("precio_unitario");     // campo no-model de tu form
+  const cant = byName("cantidad_kg");         // model
+  const total= byName("costo_total");         // model (readonly)
+
+  function recalc(){
+    if (!pu || !cant || !total) return;
+    const vpu = parseFloat(pu.value);
+    const vca = parseFloat(cant.value);
+    if (isFinite(vpu) && isFinite(vca)){
+      total.value = (vpu * vca).toFixed(2);
+    }
+  }
+  pu && pu.addEventListener("input", recalc);
+  cant && cant.addEventListener("input", recalc);
+});
+</script>
+
+{% endblock %}

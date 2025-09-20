@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Enviando…</title>
+</head>
+<body>
+  <form id="f" method="post" action="{{ post_url }}">
+    {% csrf_token %}
+    {% for id in ids %}
+      <input type="hidden" name="ids" value="{{ id }}">
+    {% endfor %}
+    {% if accion %}
+      <input type="hidden" name="accion" value="{{ accion }}">
+    {% endif %}
+    {% if grupo_id %}
+      <input type="hidden" name="grupo_id" value="{{ grupo_id }}">
+    {% endif %}
+    <noscript><button type="submit">Continuar</button></noscript>
+  </form>
+  <script>document.getElementById('f').submit();</script>
+</body>
+</html>

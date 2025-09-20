@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+  <h1 class="text-2xl font-semibold mb-4">Nueva entrada de alimento al grupo</h1>
+
+  <form method="post" novalidate class="card bg-base-100 shadow-xl border border-base-200">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-error mx-6 mt-6">
+        <ul class="list-disc pl-6 text-sm">
+          {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="card-body">
+      <!-- Fila 1: Fecha, Grupo -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label"><span class="label-text">{{ form.fecha.label|default:"Fecha" }}</span></label>
+          {{ form.fecha }}
+          {% if form.fecha.errors %}<p class="text-error text-sm mt-1">{{ form.fecha.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="label"><span class="label-text">{{ form.grupo.label|default:"Lote" }}</span></label>
+          {{ form.grupo }}
+          {% if form.grupo.errors %}<p class="text-error text-sm mt-1">{{ form.grupo.errors.0 }}</p>{% endif %}
+        </div>
+      </div>
+
+      <!-- Fila 2: Proveedor, Documento -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label"><span class="label-text">{{ form.proveedor.label|default:"Proveedor" }}</span></label>
+          {{ form.proveedor }}
+          {% if form.proveedor.errors %}<p class="text-error text-sm mt-1">{{ form.proveedor.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="label"><span class="label-text">{{ form.documento.label|default:"Documento" }}</span></label>
+          {{ form.documento }}
+          {% if form.documento.errors %}<p class="text-error text-sm mt-1">{{ form.documento.errors.0 }}</p>{% endif %}
+        </div>
+      </div>
+
+      <!-- Fila 3: Lote (del proveedor), Descripción -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label"><span class="label-text">{{ form.lote.label|default:"Lote proveedor" }}</span></label>
+          {{ form.lote }}
+          {% if form.lote.errors %}<p class="text-error text-sm mt-1">{{ form.lote.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="label"><span class="label-text">{{ form.descripcion.label|default:"Descripción" }}</span></label>
+          {{ form.descripcion }}
+          {% if form.descripcion.errors %}<p class="text-error text-sm mt-1">{{ form.descripcion.errors.0 }}</p>{% endif %}
+        </div>
+      </div>
+
+      <!-- Fila 4: Cantidad (kg), Precio unitario (opc), Costo total (readonly) -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="label"><span class="label-text">{{ form.cantidad_kg.label|default:"Kg totales" }}</span></label>
+          {{ form.cantidad_kg }}
+          {% if form.cantidad_kg.errors %}<p class="text-error text-sm mt-1">{{ form.cantidad_kg.errors.0 }}</p>{% endif %}
+          <div class="text-xs text-slate-500 mt-1">{{ form.fields.cantidad_kg.help_text|default:"" }}</div>
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text">{{ form.precio_unitario.label|default:"Precio unitario ($/kg)" }}</span></label>
+          {{ form.precio_unitario }}
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text">{{ form.costo_total.label|default:"Costo total ($)" }}</span></label>
+          {{ form.costo_total }}
+          {% if form.costo_total.errors %}<p class="text-error text-sm mt-1">{{ form.costo_total.errors.0 }}</p>{% endif %}
+          <div class="text-xs text-slate-500 mt-1">{{ form.fields.costo_total.help_text|default:"" }}</div>
+        </div>
+      </div>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a href="{% url 'feed:home' %}" class="btn btn-ghost">Cancelar</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+(function(){
+  const q = s => document.querySelector(s);
+  const kg = q('[name="{{ form.cantidad_kg.name }}"]');
+  const pu = q('[name="{{ form.precio_unitario.name }}"]');
+  const ct = q('[name="{{ form.costo_total.name }}"]');
+
+  function toNum(x){ const v = parseFloat((x||'').toString().replace(',', '.')); return isFinite(v)? v : 0; }
+  function upd(){
+    const a = toNum(kg && kg.value);
+    const b = toNum(pu && pu.value);
+    if(a>0 && b>0 && ct){
+      ct.value = (a*b).toFixed(2);
+    }
+  }
+  if(kg) kg.addEventListener('input', upd);
+  if(pu) pu.addEventListener('input', upd);
+  upd();
+})();
+</script>
+{% endblock %}

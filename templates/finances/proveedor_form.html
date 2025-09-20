@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="card bg-base-100 border shadow-xl">
+  <div class="card-body">
+    <h2 class="card-title">
+      {% if view.object %}Editar proveedor{% else %}Nuevo proveedor{% endif %}
+    </h2>
+
+    <form method="post" class="grid md:grid-cols-2 gap-3 mt-3">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+
+      {# Render genérico de campos, excepto 'activo' si existe #}
+      {% for field in form %}
+        {% if field.name != "activo" %}
+          <div>
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.errors %}<div class="text-error text-xs mt-1">{{ field.errors|striptags }}</div>{% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+
+      {# Checkbox 'activo' a la derecha si existe #}
+      {% if form.activo %}
+      <div class="flex items-center gap-2 mt-6">
+        {{ form.activo }} <span>Activo</span>
+      </div>
+      {% endif %}
+
+      <div class="md:col-span-2 mt-2">
+        <button class="btn btn-primary">Guardar</button>
+        <a href="{% url 'finances:proveedores_list' %}" class="btn btn-ghost">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

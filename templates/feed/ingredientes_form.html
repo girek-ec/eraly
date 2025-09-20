@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form method="post">
+  {% csrf_token %}
+
+  <div class="grid lg:grid-cols-3 gap-4">
+    <!-- Columna 1: Datos del ingrediente -->
+    <div class="lg:col-span-1 card bg-base-100 border">
+      <div class="card-body">
+        <h2 class="card-title">Ingrediente</h2>
+        {{ form.non_field_errors }}
+        <div class="grid gap-3">
+          <div>{{ form.nombre.label_tag }}{{ form.nombre }}</div>
+          <div>{{ form.alias.label_tag }}{{ form.alias }}</div>
+
+          <!-- TIPO (combo) -->
+          <div>{{ form.tipo.label_tag }}{{ form.tipo }}</div>
+
+          <div>{{ form.unidad_compra.label_tag }}{{ form.unidad_compra }}</div>
+
+          <!-- Puedes forzar la etiqueta visual “Costo/Kg” si lo prefieres -->
+          <div>
+            <label class="label"><span class="label-text">Costo/Kg</span></label>
+            {{ form.precio_unitario }}
+          </div>
+
+          <!-- INVENTARIO -->
+          <div>{{ form.inventario_kg.label_tag }}{{ form.inventario_kg }}</div>
+
+          <div>{{ form.proveedor.label_tag }}{{ form.proveedor }}</div>
+
+          <div class="flex items-center gap-2">{{ form.activo }} <span>Activo</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Columna 2-3: Composición de nutrientes -->
+    <div class="lg:col-span-2 card bg-base-100 border">
+      <div class="card-body">
+        <div class="flex items-center justify-between">
+          <h2 class="card-title">Composición (nutrientes)</h2>
+          <button id="btn-add-row" type="button" class="btn btn-sm">+ Añadir nutriente</button>
+        </div>
+
+        {{ formset.management_form }}
+
+        <div class="overflow-x-auto">
+          <table class="table w-full text-sm" id="comp-table">
+            <thead>
+              <tr><th style="width:55%">Nutriente</th><th>Valor</th><th class="w-28">Acción</th></tr>
+            </thead>
+            <tbody id="comp-tbody">
+              {% for f in formset.forms %}
+              <tr class="row-form">
+                <td>
+                  {{ f.nutriente.errors }}{{ f.nutriente }}
+                  {{ f.id }}
+                </td>
+                <td>{{ f.valor.errors }}{{ f.valor }}</td>
+                <td>
+                  {% if formset.can_delete %}{{ f.DELETE }}{% endif %}
+                  <button type="button" class="btn btn-ghost btn-xs btn-remove">Eliminar</button>
+                </td>
+              </tr>
+              {% empty %}{% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <template id="empty-row-template">
+          <tr class="row-form">
+            <td>{{ formset.empty_form.nutriente }}{{ formset.empty_form.id }}</td>
+            <td>{{ formset.empty_form.valor }}</td>
+            <td>
+              {% if formset.can_delete %}{{ formset.empty_form.DELETE }}{% endif %}
+              <button type="button" class="btn btn-ghost btn-xs btn-remove">Eliminar</button>
+            </td>
+          </tr>
+        </template>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-4 flex gap-2">
+    <button class="btn btn-primary">Guardar</button>
+    <a href="{% url 'feed:ingredientes-list' %}" class="btn btn-ghost">Cancelar</a>
+  </div>
+</form>
+
+<script>
+(() => {
+  const tbody   = document.getElementById('comp-tbody');
+  const tmpl    = document.getElementById('empty-row-template');
+  const btnAdd  = document.getElementById('btn-add-row');
+  const totalEl = document.querySelector('[name$="-TOTAL_FORMS"]');
+
+  function wireRemove(btn) {
+    btn.addEventListener('click', (e) => {
+      const tr = e.target.closest('tr');
+      const idInput = tr.querySelector('input[name$="-id"]');
+      const del = tr.querySelector('input[name$="-DELETE"]');
+      if (idInput && idInput.value) { if (del) del.checked = true; tr.style.display = 'none'; }
+      else { tr.remove(); totalEl.value = String((parseInt(totalEl.value||"0",10) - 1)); }
+    });
+  }
+
+  function addRow() {
+    const count = parseInt(totalEl.value || "0", 10);
+    const html = tmpl.innerHTML.replaceAll('__prefix__', count);
+    const frag = document.createRange().createContextualFragment(html);
+    const tr = frag.querySelector('tr');
+    tbody.appendChild(frag);
+    totalEl.value = String(count + 1);
+    wireRemove(tr.querySelector('.btn-remove'));
+  }
+
+  btnAdd.addEventListener('click', addRow);
+  document.querySelectorAll('#comp-tbody .btn-remove').forEach(wireRemove);
+})();
+</script>
+{% endblock %}

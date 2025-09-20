@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-6xl mx-auto">
+  <!-- Header -->
+  <header class="mb-4 md:mb-5">
+    <h1 class="text-[22px] md:text-[26px] font-semibold text-slate-800 flex items-center gap-2">
+      <span class="text-2xl">🌾</span> Nueva entrega de alimento
+    </h1>
+    <p class="text-slate-500 text-sm">Registra alimento entregado por lote, turno y ración.</p>
+  </header>
+
+  <!-- Card -->
+  <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <form method="post" novalidate id="mov-form">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="px-4 md:px-6 py-3 bg-rose-50 text-rose-800 text-sm rounded-t-2xl">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <!-- Grid: 2 columnas en md+ -->
+      <div class="p-4 md:p-6 grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+
+        <!-- Columna izquierda -->
+        <div class="space-y-3 md:space-y-4">
+          <div>
+            <label class="form-label" for="{{ form.fecha.id_for_label }}">Fecha</label>
+            {{ form.fecha }}
+            {% if form.fecha.errors %}<p class="form-error">{{ form.fecha.errors|striptags }}</p>{% endif %}
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="form-label" for="{{ form.documento.id_for_label }}">Turno</label>
+              {{ form.cleaned_data.turno|default_if_none:"" }} {# si tu form no tiene 'turno', quita esta línea #}
+            </div>
+            <div>
+              <label class="form-label" for="{{ form.grupo.id_for_label }}">Lote</label>
+              {{ form.grupo }}
+              {% if form.grupo.errors %}<p class="form-error">{{ form.grupo.errors|striptags }}</p>{% endif %}
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label" for="{{ form.descripcion.id_for_label }}">Ración</label>
+            {{ form.descripcion }}
+            <p class="form-help">Ej.: “Fase 2 – Precebo”.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="form-label" for="{{ form.cantidad_kg.id_for_label }}">Kg totales</label>
+              {{ form.cantidad_kg }}
+              {% if form.cantidad_kg.errors %}<p class="form-error">{{ form.cantidad_kg.errors|striptags }}</p>{% endif %}
+            </div>
+            <div>
+              <label class="form-label" for="id_cabezas_dia">Cabezas día</label>
+              <input id="id_cabezas_dia" name="cabezas_dia" type="number" min="0"
+                     class="input-base" placeholder="N° animales (hoy)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna derecha -->
+        <div class="space-y-3 md:space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="form-label" for="{{ form.proveedor.id_for_label }}">Proveedor</label>
+              {{ form.proveedor }}
+            </div>
+            <div>
+              <label class="form-label" for="{{ form.lote.id_for_label }}">Lote (doc.)</label>
+              {{ form.lote }}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="form-label" for="id_precio_unitario">Precio unitario ($/kg)</label>
+              <input id="id_precio_unitario" name="precio_unitario" type="number" step="0.0001" min="0"
+                     class="input-base" placeholder="Opcional">
+            </div>
+            <div>
+              <label class="form-label" for="{{ form.costo_total.id_for_label }}">Costo total ($)</label>
+              {{ form.costo_total }}
+              <p class="form-help">Se autocalcula si ingresas un precio unitario.</p>
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label" for="{{ form.descripcion.id_for_label }}">Observación</label>
+            <textarea name="observacion" rows="3" class="input-base" placeholder="Notas breves (opcional)"></textarea>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Actions -->
+      <div class="px-4 md:px-6 py-3 md:py-4 border-t border-slate-200 flex items-center gap-2">
+        <button type="submit" class="btn-primary">Guardar</button>
+        <a href="{{ cancel_url|default:'javascript:history.back()' }}" class="btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+/* —— estilo compacto y consistente —— */
+.input-base,
+form input[type="text"].input-base,
+form input[type="number"].input-base,
+form input[type="date"].input-base,
+form select.input-base,
+form textarea.input-base,
+form input[type="text"],
+form input[type="number"],
+form input[type="date"],
+form input[type="datetime-local"],
+form select,
+form textarea{
+  width:100%;
+  border:1px solid rgb(226 232 240);
+  background: rgb(248 250 252);
+  border-radius: .9rem;          /* rounded-xl */
+  padding: .55rem .8rem;         /* p-2.5 */
+  font-size: .95rem;
+  outline: none;
+}
+form input:focus, form select:focus, form textarea:focus{
+  border-color: rgb(16 185 129);
+  box-shadow: 0 0 0 3px rgba(16,185,129,.15);
+  background:white;
+}
+.form-label{ display:block; font-size:.85rem; color:rgb(71 85 105); margin:0 0 .35rem .1rem; }
+.form-help{ font-size:.75rem; color:rgb(100 116 139); margin-top:.25rem; }
+.form-error{ font-size:.8rem; color:rgb(185 28 28); margin-top:.25rem; }
+
+/* Botones */
+.btn-primary{
+  background: rgb(16 185 129);
+  color:white; font-weight:600;
+  border-radius: .9rem; padding:.6rem 1rem;
+}
+.btn-primary:hover{ background: rgb(5 150 105); }
+.btn-secondary{
+  border:1px solid rgb(203 213 225);
+  color:rgb(51 65 85); background:white;
+  border-radius:.9rem; padding:.55rem .9rem;
+}
+.btn-secondary:hover{ background: rgb(248 250 252); }
+
+/* Print (A4) */
+@media print{
+  .btn-primary,.btn-secondary{ display:none !important; }
+}
+</style>
+
+<!-- Autocálculo costo_total en cliente -->
+<script>
+  (function(){
+    const kg = document.getElementById("id_cantidad_kg");
+    const pu = document.getElementById("id_precio_unitario");
+    const ct = document.getElementById("id_costo_total");
+    function recalc(){
+      if(!kg || !pu || !ct) return;
+      const k = parseFloat(kg.value || "0");
+      const p = parseFloat(pu.value || "0");
+      if(k && p){
+        ct.value = (k*p).toFixed(2);
+      }
+    }
+    if(kg) kg.addEventListener("input", recalc);
+    if(pu) pu.addEventListener("input", recalc);
+  })();
+</script>
+
+{% endblock %}

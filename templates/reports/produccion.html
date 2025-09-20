@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %} · Producción{% endblock %}
+{% block content %}
+<div class="bg-white border rounded-xl p-6">
+  <h1 class="text-lg font-semibold mb-2">Producción</h1>
+  <p class="text-sm text-slate-600">
+    Aquí mostraremos nacidos vivos, muertos, peso al destete, GDP, etc.
+    Por ahora puedes consultar el <a class="link" href="{% url 'reports:resumen' %}">Resumen</a>.
+  </p>
+</div>
+{% endblock %}

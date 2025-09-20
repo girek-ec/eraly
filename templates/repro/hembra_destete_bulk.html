@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+    <h2 class="card-title">Destete masivo (Hembras)</h2>
+
+    <form method="post">
+      {% csrf_token %}
+      {% for i in ids %}<input type="hidden" name="ids" value="{{ i }}">{% endfor %}
+      {% if grupo_id %}<input type="hidden" name="gid" value="{{ grupo_id }}">{% endif %}
+
+      <div class="grid md:grid-cols-2 gap-4 mt-2">
+  <!-- Card: Encabezado -->
+  <div class="card border border-base-200">
+    <div class="card-body p-4">
+      <h3 class="card-title text-base">Encabezado (defaults)</h3>
+
+      <div class="grid gap-3 mt-2">
+        <label class="form-control">
+          <span class="label-text text-sm">Fecha</span>
+          {{ header_form.fecha }}
+        </label>
+
+        <label class="flex items-center gap-2">
+          {{ header_form.crear_nuevo_grupo }} <span class="text-sm">Crear nuevo grupo INDIVIDUOS</span>
+        </label>
+
+        <label class="form-control">
+          <span class="label-text text-sm">Grupo destino existente</span>
+          {{ header_form.grupo_destino }}
+        </label>
+
+        <div class="divider my-3">Nuevo grupo</div>
+
+        <div class="grid md:grid-cols-2 gap-2">
+          <label class="form-control">
+            <span class="label-text text-sm">Código nuevo grupo</span>
+            {{ header_form.codigo_grupo }}
+          </label>
+          <label class="form-control">
+            <span class="label-text text-sm">Inicio</span>
+            {{ header_form.fecha_inicio }}
+          </label>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-2">
+          <label class="form-control">
+            <span class="label-text text-sm">Nave</span>
+            {{ header_form.nave }}
+          </label>
+          <label class="form-control">
+            <span class="label-text text-sm">Corral</span>
+            {{ header_form.corral }}
+          </label>
+        </div>
+
+        <div class="divider my-3">Individuos</div>
+
+        <div class="grid md:grid-cols-3 gap-2">
+          <label class="form-control">
+            <span class="label-text text-sm">Prefijo</span>
+            {{ header_form.prefijo_ind }}
+          </label>
+          <label class="form-control">
+            <span class="label-text text-sm">Correlativo desde</span>
+            {{ header_form.correlativo_desde }}
+          </label>
+          <label class="form-control">
+            <span class="label-text text-sm">Fase inicial</span>
+            {{ header_form.fase_inicial }}
+          </label>
+        </div>
+
+        <label class="form-control">
+          <span class="label-text text-sm">Peso promedio (kg)</span>
+          {{ header_form.peso_promedio }}
+        </label>
+
+        <label class="form-control">
+          <span class="label-text text-sm">Observación</span>
+          {{ header_form.observacion }}
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Card: Ayuda -->
+  <div class="card border border-base-200">
+    <div class="card-body p-4">
+      <h3 class="card-title text-base">Ayuda</h3>
+      <p class="text-sm text-slate-600 leading-relaxed">
+        Para cada madre ingresa <b>n° de destetados</b>. Si dejas en blanco, no se crearán
+        individuos para esa madre. Los campos vacíos heredarán el valor del encabezado.
+      </p>
+    </div>
+  </div>
+</div>
+
+
+      <div class="overflow-x-auto mt-5">
+        <table class="table table-zebra w-full text-sm mt-5">
+          <thead>
+            <tr>
+              <th>Madre</th>
+              <th class="w-28">Destetados</th>
+              <th class="w-36">Peso prom (kg)</th>
+              <th class="w-56">Grupo destino (opc)</th>
+              <th>Obs</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for h, f in row_forms %}
+            <tr>
+              <td class="font-medium">{{ h.codigo }}</td>
+              <td>{{ f.destetados }}</td>
+              <td>{{ f.peso_promedio }}</td>
+              <td>{{ f.grupo_destino }}</td>
+              <td>{{ f.observacion }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 flex justify-end">
+        <button class="btn btn-primary">Crear individuos</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

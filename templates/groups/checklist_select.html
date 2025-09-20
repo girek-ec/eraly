@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-4xl mx-auto">
+  <h1 class="text-2xl font-semibold mb-4">Checklist – seleccionar lote</h1>
+
+  <form method="post" class="card bg-white border rounded-2xl shadow-sm">
+    {% csrf_token %}
+    <div class="card-body grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label class="label"><span class="label-text">Fecha</span></label>
+        {{ form.fecha }}
+      </div>
+      <div>
+        <label class="label"><span class="label-text">Turno</span></label>
+        {{ form.turno }}
+      </div>
+      <div>
+        <label class="label"><span class="label-text">Lote / Grupo</span></label>
+        {{ form.grupo }}
+      </div>
+    </div>
+    <div class="px-6 pb-6 flex gap-2">
+      <button type="submit" class="btn btn-primary rounded-xl">Continuar</button>
+      <a href="javascript:history.back()" class="btn btn-ghost rounded-xl">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

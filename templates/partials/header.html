@@ -1,0 +1,27 @@
+
+<header class="bg-white sticky top-0 z-30 border-b mb-4">
+  <div class="mx-auto max-w-7xl px-3 md:px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <button class="md:hidden p-2 border rounded" @click="toggleBottom()">Menú</button>
+      <a href="/" class="font-bold text-xl">🐷 {{ app_name }} </a>
+    </div>
+    <div class="flex items-center gap-2">
+      <label class="text-sm">Diseño:</label>
+      <select class="border rounded px-2 py-1" x-model="layout" @change="persist()">
+        <option value="side">Lateral</option>
+        <option value="bottom">Inferior</option>
+        <option value="grid">Grid</option>
+      </select>
+      {% if request.user.is_authenticated %}
+      <form action="/accounts/logout/" method="post" class="ml-2">{% csrf_token %}
+        <button class="text-sm border px-2 py-1 rounded">Salir</button>
+      </form>
+      {% else %}
+      <a href="/accounts/login/" class="text-sm border px-2 py-1 rounded">Entrar</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="bg-slate-100" x-show="layout==='grid'">
+    {% include "partials/appgrid.html" %}
+  </div>
+</header>

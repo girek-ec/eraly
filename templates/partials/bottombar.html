@@ -1,0 +1,136 @@
+<nav class="js-bottombar bg-base-100 border-t">
+  <div class="mx-auto max-w-7xl px-2 py-2 flex gap-2 overflow-x-auto scrollbar-hide">
+
+    <!-- Entrada -->
+    <div class="bb-item" data-width="256">
+      <button type="button" class="tile cursor-pointer bb-trigger">
+        <span class="icon-badge bg-amber-50 text-amber-700 border-amber-200">✍️</span>
+        <div class="font-medium">Entrada</div>
+      </button>
+      <ul class="bb-menu menu p-2 shadow bg-base-100 rounded-box w-64">
+        <li><a href="{% url 'dataentry:entrada_rapida' %}">⚡️ Entrada rápida</a></li>
+        <li><a href="{% url 'dataentry:entrada_lotes' %}">⬆️ Entrada por lotes</a></li>
+      </ul>
+    </div>
+
+    <!-- Animales -->
+    <div class="bb-item" data-width="288">
+      <button type="button" class="tile cursor-pointer bb-trigger">
+        <span class="icon-badge bg-rose-50 text-rose-700 border-rose-200">🐷</span>
+        <div class="font-medium">Animales</div>
+      </button>
+      <ul class="bb-menu menu p-2 shadow bg-base-100 rounded-box w-72">
+        <li><a href="{% url 'animals:individuos_list' %}">🐽 Todos los animales</a></li>
+        <li><a href="{% url 'animals:hembras_list' %}">♀ Hembras reproductoras</a></li>
+        <li><a href="{% url 'animals:machos_list' %}">♂ Machos reproductores</a></li>
+        <li><a href="{% url 'animals:semen_list' %}">🧪 Semen</a></li>
+      </ul>
+    </div>
+
+    <!-- Grupos -->
+    <div class="bb-item" data-width="256">
+      <button type="button" class="tile cursor-pointer bb-trigger">
+        <span class="icon-badge bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200">🗂️</span>
+        <div class="font-medium">Grupos</div>
+      </button>
+      <ul class="bb-menu menu p-2 shadow bg-base-100 rounded-box w-64">
+        <li><a href="{% url 'groups:list' %}">📄 Listado / gestión</a></li>
+      </ul>
+    </div>
+
+    <!-- Alimentación -->
+    <div class="bb-item" data-width="288">
+      <button type="button" class="tile cursor-pointer bb-trigger">
+        <span class="icon-badge bg-amber-50 text-amber-700 border-amber-200">🌾</span>
+        <div class="font-medium">Alimentación</div>
+      </button>
+      <ul class="bb-menu menu p-2 shadow bg-base-100 rounded-box w-72">
+        <li><a href="{% url 'feed:home' %}">🏠 Inicio</a></li>
+        <li><a href="{% url 'feed:entrada-grupo' %}">➕ Entrada a grupo</a></li>
+        <li><a href="{% url 'feed:unidades-list' %}">⚖️ Unidades</a></li>
+        <li><a href="{% url 'feed:nutrientes-list' %}">🧪 Nutrientes</a></li>
+        <li><a href="{% url 'feed:ingredientes-list' %}">📦 Ingredientes</a></li>
+        <li><a href="{% url 'feed:raciones-list' %}">🥣 Raciones</a></li>
+      </ul>
+    </div>
+
+    <!-- Informes -->
+    <div class="bb-item" data-width="256">
+      <button type="button" class="tile cursor-pointer bb-trigger">
+        <span class="icon-badge bg-lime-50 text-lime-700 border-lime-200">📊</span>
+        <div class="font-medium">Informes</div>
+      </button>
+      <ul class="bb-menu menu p-2 shadow bg-base-100 rounded-box w-64">
+        <li><a href="{% url 'reports:kpis' %}">📈 KPIs</a></li>
+        <li><a href="{% url 'reports:report_produccion' %}">📄 Producción</a></li>
+      </ul>
+    </div>
+
+  </div>
+
+  <style>
+    .scrollbar-hide{ -ms-overflow-style:none; scrollbar-width:none; }
+    .scrollbar-hide::-webkit-scrollbar{ display:none; }
+
+    /* Menús como "popover" global, por encima de TODO */
+    .bb-menu{
+      position: fixed;          /* fuera de cualquier stacking context */
+      bottom: 64px;             /* altura aprox. de la bottom bar */
+      left: 0;                  /* se ajusta por JS */
+      z-index: 10000;           /* por encima de todo */
+      display: none;            /* toggle por JS */
+    }
+    .bb-menu.show{ display: block; }
+
+    /* Botones redondeados ya los tienes por .tile */
+  </style>
+
+  <script>
+    (function(){
+      const bar   = document.querySelector('.js-bottombar');
+      const items = bar.querySelectorAll('.bb-item');
+
+      function clamp(n, min, max){ return Math.max(min, Math.min(n, max)); }
+
+      function closeAll(){
+        bar.querySelectorAll('.bb-menu.show').forEach(m => m.classList.remove('show'));
+      }
+
+      // Cerrar al hacer click fuera
+      document.addEventListener('click', (e)=>{
+        const isInside = e.target.closest('.js-bottombar');
+        if(!isInside) closeAll();
+      });
+
+      items.forEach((item)=>{
+        const btn   = item.querySelector('.bb-trigger');
+        const menu  = item.querySelector('.bb-menu');
+
+        btn.addEventListener('click', (e)=>{
+          e.stopPropagation();
+          const already = menu.classList.contains('show');
+          closeAll();
+          if (already) return;
+
+          // Posicionar el menú centrado respecto al botón
+          const rBtn  = btn.getBoundingClientRect();
+          const vw    = Math.max(document.documentElement.clientWidth || 0, window.innerWidth || 0);
+          const mW    = menu.getBoundingClientRect().width || parseInt(item.dataset.width || 256, 10);
+          let left    = rBtn.left + (rBtn.width/2) - (mW/2);
+
+          // Límites para no salirse de la pantalla
+          left = clamp(left, 8, vw - mW - 8);
+          menu.style.left   = left + 'px';
+          // por si bottom bar es más alta en tu layout:
+          // menu.style.bottom = (bar.getBoundingClientRect().height + 8) + 'px';
+
+          menu.classList.add('show');
+        });
+      });
+
+      // Recalcular posición al redimensionar
+      window.addEventListener('resize', closeAll);
+      window.addEventListener('scroll', closeAll);
+    })();
+  </script>
+</nav>

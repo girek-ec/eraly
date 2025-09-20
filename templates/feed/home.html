@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block content %}
+
+{# URLs opcionales: si no existen, no rompen la plantilla #}
+{% url 'feed:racion-grupo' as racion_grupo_url %}
+{% url 'feed:entrada-cc'  as entrada_cc_url %}
+{% url 'feed:racion-cc'   as racion_cc_url %}
+{% url 'feed:ajustes'     as ajustes_url %}
+{% url 'feed:compras'     as compras_url %}
+
+<div class="space-y-8">
+
+  <!-- Alimento -->
+  <section class="bg-white rounded-xl border p-4">
+    <header class="flex items-center gap-3 mb-3">
+      <i class="ph ph-wheat text-3xl text-emerald-600"></i>
+      <h2 class="text-xl font-semibold">Alimento</h2>
+    </header>
+
+    <ul class="grid sm:grid-cols-2 gap-2">
+      <li>
+        <a class="tile" href="{% url 'feed:entrada-grupo' %}">
+          <i class="ph ph-caret-right-circle text-xl text-emerald-600"></i>
+          <span>Entrada alimento en grupo</span>
+        </a>
+      </li>
+
+      {% if racion_grupo_url %}
+      <li>
+        <a class="tile" href="{{ racion_grupo_url }}">
+          <i class="ph ph-caret-right-circle text-xl text-emerald-600"></i>
+          <span>Entrada ración al grupo</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if entrada_cc_url %}
+      <li>
+        <a class="tile" href="{{ entrada_cc_url }}">
+          <i class="ph ph-caret-right-circle text-xl text-emerald-600"></i>
+          <span>Entrada alimento en centro de costo</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if racion_cc_url %}
+      <li>
+        <a class="tile" href="{{ racion_cc_url }}">
+          <i class="ph ph-caret-right-circle text-xl text-emerald-600"></i>
+          <span>Entrada ración en centro de costo</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if ajustes_url %}
+      <li>
+        <a class="tile" href="{{ ajustes_url }}">
+          <i class="ph ph-caret-right-circle text-xl text-emerald-600"></i>
+          <span>Ajustar inventario y costo ingredientes</span>
+        </a>
+      </li>
+      {% endif %}
+
+      {% if compras_url %}
+      <li>
+        <a class="tile" href="{{ compras_url }}">
+          <i class="ph ph-caret-right-circle text-xl text-emerald-600"></i>
+          <span>Entrar compras alimento</span>
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+  </section>
+
+  <!-- Económico (finances) -->
+  <section class="bg-white rounded-xl border p-4">
+    <header class="flex items-center gap-3 mb-3">
+      <i class="ph ph-calculator text-3xl text-sky-600"></i>
+      <h2 class="text-xl font-semibold">Económico</h2>
+    </header>
+    <ul class="grid sm:grid-cols-2 gap-2">
+      <li>
+        <a class="tile" href="{% url 'finances:asientos' %}">
+          <i class="ph ph-caret-right-circle text-xl text-sky-600"></i>
+          <span>Lista de registro de cuentas</span>
+        </a>
+      </li>
+      <li>
+        <a class="tile" href="{% url 'finances:cuentas_list' %}">
+          <i class="ph ph-caret-right-circle text-xl text-sky-600"></i>
+          <span>Cuentas</span>
+        </a>
+      </li>
+      <li>
+        <a class="tile" href="{% url 'finances:proveedores_list' %}">
+          <i class="ph ph-caret-right-circle text-xl text-sky-600"></i>
+          <span>Proveedores</span>
+        </a>
+      </li>
+      <li>
+        <a class="tile" href="{% url 'finances:clientes_list' %}">
+          <i class="ph ph-caret-right-circle text-xl text-sky-600"></i>
+          <span>Clientes</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Configuración de Alimento -->
+  <section class="bg-white rounded-xl border p-4">
+    <header class="flex items-center gap-3 mb-3">
+      <i class="ph ph-gear-six text-3xl text-slate-600"></i>
+      <h2 class="text-xl font-semibold">Configuración</h2>
+    </header>
+    <ul class="grid sm:grid-cols-2 gap-2">
+      <li>
+        <a class="tile" href="{% url 'feed:nutrientes-list' %}">
+          <i class="ph ph-caret-right-circle text-xl"></i>
+          <span>Nutrientes</span>
+        </a>
+      </li>
+      <li>
+        <a class="tile" href="{% url 'feed:ingredientes-list' %}">
+          <i class="ph ph-caret-right-circle text-xl"></i>
+          <span>Ingredientes</span>
+        </a>
+      </li>
+      <li>
+        <a class="tile" href="{% url 'feed:raciones-list' %}">
+          <i class="ph ph-caret-right-circle text-xl"></i>
+          <span>Raciones</span>
+        </a>
+      </li>
+      <li>
+        <a class="tile" href="{% url 'feed:unidades-list' %}">
+          <i class="ph ph-caret-right-circle text-xl"></i>
+          <span>Unidades</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+
+</div>
+{% endblock %}

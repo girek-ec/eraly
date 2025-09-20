@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %} · {{ view.object|default:'Nuevo grupo' }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title">
+        {% if view.object %}Editar grupo {{ view.object.codigo }}{% else %}Nuevo grupo{% endif %}
+      </h2>
+      <form method="post" action="{% url 'repro:hembra_bulk_from_group' grupo.id %}" id="bulkForm" class="mt-4">
+  {% csrf_token %}
+  ...
+  <select name="accion" class="select select-sm select-bordered">
+    <option value="">— Acción —</option>
+    <option value="servicio">Servicio (IA/Monta)</option>
+    <option value="chequeo">Chequeo de gestación</option>
+    <option value="movimiento">Movimiento</option>
+    <option value="parto">Parto</option>
+    <option value="destete">Destete</option>
+    <option value="bcs">BCS</option>
+    <option value="salud">Salud</option>
+  </select>
+  <button class="btn btn-sm btn-primary" type="submit">Continuar</button>
+</form>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

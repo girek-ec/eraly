@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <h2 class="card-title">Individuo {{ ind.codigo }}{% if ind.nombre %} · {{ ind.nombre }}{% endif %}</h2>
+        <p class="text-slate-500 text-sm">
+          Sexo: <b>{{ ind.get_sexo_display }}</b>
+          · Fase: <b>{{ ind.get_fase_display }}</b>
+          {% if ind.grupo_animal %} · Grupo: <b>{{ ind.grupo_animal.codigo }}</b>{% endif %}
+          {% if ind.madre %} · Madre: <b>{{ ind.madre.codigo }}</b>{% endif %}
+          {% if ind.padre %} · Padre: <b>{{ ind.padre.codigo }}</b>{% endif %}
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <a class="btn btn-outline btn-sm" href="{% url 'animals:individuos_edit' ind.id %}">✏️ Editar</a>
+        {% if ind.grupo_animal_id %}
+          <a class="btn btn-ghost btn-sm" href="{% url 'groups:detail' ind.grupo_animal_id %}">← Volver al grupo</a>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{% url 'animals:individuos_list' %}">← Volver a Individuos</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-4 gap-3 mt-3">
+      <div class="rounded-xl border p-4">
+        <div class="text-sm text-slate-500">Fecha llegada</div>
+        <div class="text-lg font-semibold">
+          {% if ind.fecha_llegada %}{{ ind.fecha_llegada|date:"d/m/Y" }}{% else %}—{% endif %}
+        </div>
+      </div>
+      <div class="rounded-xl border p-4">
+        <div class="text-sm text-slate-500">Nacimiento</div>
+        <div class="text-lg font-semibold">
+          {% if ind.fecha_nac %}{{ ind.fecha_nac|date:"d/m/Y" }}{% else %}—{% endif %}
+        </div>
+      </div>
+      <div class="rounded-xl border p-4">
+        <div class="text-sm text-slate-500">Peso actual (si registra)</div>
+        <div class="text-lg font-semibold">
+          {% if ind.peso %}{{ ind.peso }} kg{% else %}—{% endif %}
+        </div>
+      </div>
+      <div class="rounded-xl border p-4">
+        <div class="text-sm text-slate-500">Estado</div>
+        <div class="text-lg font-semibold">{% if ind.activo %}Activo{% else %}Inactivo{% endif %}</div>
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <h3 class="font-semibold mb-2">Historial</h3>
+      <div class="overflow-x-auto">
+        <table class="table table-zebra w-full text-sm">
+          <thead>
+            <tr>
+              <th class="w-32">Fecha</th>
+              <th class="w-44">Tipo</th>
+              <th>Detalle</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f, tipo, e in eventos %}
+              <tr>
+                <td>{{ f|date:"d/m/Y" }}</td>
+                <td>{{ tipo }}</td>
+                <td class="whitespace-pre-line">
+                  {# Descripciones breves por tipo #}
+                  {% if tipo == "Pesaje" %}
+                    {{ e.peso }} kg · {{ e.observacion|default:"" }}
+                  {% elif tipo == "Tratamiento" %}
+                    {{ e.get_tipo_display }} · {{ e.producto }}{% if e.dosis %} · dosis: {{ e.dosis }}{% endif %}{% if e.via %} · vía: {{ e.via }}{% endif %}{% if e.observacion %} · {{ e.observacion }}{% endif %}
+                  {% elif tipo == "Movimiento de fase" %}
+                    {{ e.desde_fase|default:"—" }} → {{ e.hacia_fase }}{% if e.grupo_destino %} · grupo: {{ e.grupo_destino.codigo }}{% endif %}{% if e.observacion %} · {{ e.observacion }}{% endif %}
+                  {% elif tipo == "Transferencia" %}
+                    {% if e.grupo_origen %}{{ e.grupo_origen.codigo }}{% else %}—{% endif %} → {% if e.grupo_destino %}{{ e.grupo_destino.codigo }}{% else %}—{% endif %}{% if e.fase_destino %} · fase: {{ e.fase_destino }}{% endif %}{% if e.observacion %} · {{ e.observacion }}{% endif %}
+                  {% elif tipo == "Mortalidad" %}
+                    Baja · {{ e.get_causa_display }}{% if e.peso_aprox %} · {{ e.peso_aprox }} kg{% endif %}{% if e.observacion %} · {{ e.observacion }}{% endif %}
+                  {% elif tipo == "Venta/Salida" %}
+                    Venta{% if e.destino %} a {{ e.destino }}{% endif %}{% if e.precio %} · $ {{ e.precio }}{% endif %}{% if e.peso %} · {{ e.peso }} kg{% endif %}{% if e.observacion %} · {{ e.observacion }}{% endif %}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="3" class="text-center text-slate-500 py-6">Sin eventos registrados.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

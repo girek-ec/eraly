@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="card-title">Unidades</h2>
+      <a href="{% url 'feed:unidades-new' %}" class="btn btn-primary btn-sm">✚ Nueva</a>
+    </div>
+
+    <div class="overflow-x-auto mt-3">
+      <table class="table table-zebra w-full text-sm">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Símbolo</th>
+            <th class="w-40">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in items %}
+          <tr>
+            <td class="font-medium">{{ u.nombre }}</td>
+            <td>{{ u.simbolo|default:"—" }}</td>
+            <td>
+              <div class="flex flex-wrap gap-2">
+                <a class="btn btn-ghost btn-xs" href="{% url 'feed:unidades-edit' u.pk %}">✏️ Editar</a>
+                <a class="btn btn-error btn-xs btn-outline" href="{% url 'feed:unidades-del' u.pk %}">🗑 Eliminar</a>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="3" class="text-center text-slate-500 py-6">Sin unidades</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

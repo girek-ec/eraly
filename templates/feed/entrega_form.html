@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+  <h1 class="text-2xl font-semibold mb-4">Nueva entrega de alimento</h1>
+
+  <form method="post" novalidate class="card bg-base-100 shadow-xl border border-base-200">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="alert alert-error mx-6 mt-6">
+        <ul class="list-disc pl-6 text-sm">
+          {% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="card-body">
+      <!-- Línea 1: Fecha, Turno, Lote -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label class="label"><span class="label-text">Fecha</span></label>
+          <input
+            type="date"
+            name="{{ form.fecha.name }}"
+            value="{{ form.fecha.value|default_if_none:'' }}"
+            class="input input-bordered w-full"
+            required>
+          {% if form.fecha.errors %}
+            <p class="text-error text-sm mt-1">{{ form.fecha.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text">Turno</span></label>
+          <select name="{{ form.turno.name }}" class="select select-bordered w-full" required>
+            <option value="">---------</option>
+            <option value="AM" {% if form.turno.value == "AM" %}selected{% endif %}>AM</option>
+            <option value="PM" {% if form.turno.value == "PM" %}selected{% endif %}>PM</option>
+          </select>
+          {% if form.turno.errors %}
+            <p class="text-error text-sm mt-1">{{ form.turno.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text">Lote / Grupo</span></label>
+          <!-- Si tu campo es un ModelChoiceField, usa los choices del form -->
+          <select name="{{ form.grupo.name }}" class="select select-bordered w-full" required>
+            <option value="">---------</option>
+            {% for val, label in form.fields.grupo.choices %}
+              <option value="{{ val }}" {% if form.grupo.value|stringformat:"s" == val|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          {% if form.grupo.errors %}
+            <p class="text-error text-sm mt-1">{{ form.grupo.errors.0 }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Línea 2: Ración (texto) -->
+      <div class="grid grid-cols-1 gap-4 mt-2">
+        <div>
+          <label class="label"><span class="label-text">Ración</span></label>
+          <input
+            type="text"
+            name="{{ form.racion.name }}"
+            value="{{ form.racion.value|default_if_none:'' }}"
+            placeholder="Ej. Preiniciador 1, Terminador, etc."
+            class="input input-bordered w-full">
+          {% if form.racion.errors %}
+            <p class="text-error text-sm mt-1">{{ form.racion.errors.0 }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Línea 3: Números -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="label"><span class="label-text">Kg totales</span></label>
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            name="{{ form.kg_totales.name }}"
+            value="{{ form.kg_totales.value|default_if_none:'' }}"
+            class="input input-bordered w-full">
+          {% if form.kg_totales.errors %}
+            <p class="text-error text-sm mt-1">{{ form.kg_totales.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <div>
+          <label class="label"><span class="label-text">Cabezas día</span></label>
+          <input
+            type="number"
+            step="1"
+            min="0"
+            name="{{ form.cabezas_dia.name }}"
+            value="{{ form.cabezas_dia.value|default_if_none:'' }}"
+            class="input input-bordered w-full">
+          {% if form.cabezas_dia.errors %}
+            <p class="text-error text-sm mt-1">{{ form.cabezas_dia.errors.0 }}</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Observación -->
+      <div class="mt-2">
+        <label class="label"><span class="label-text">Observación</span></label>
+        <textarea
+          name="{{ form.observacion.name }}"
+          rows="3"
+          class="textarea textarea-bordered w-full"
+          placeholder="Notas de la entrega...">{{ form.observacion.value|default_if_none:'' }}</textarea>
+        {% if form.observacion.errors %}
+          <p class="text-error text-sm mt-1">{{ form.observacion.errors.0 }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Barra de acciones -->
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-primary">Guardar</button>
+        <a href="{% url 'groups:list' %}" class="btn btn-ghost">Cancelar</a>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}

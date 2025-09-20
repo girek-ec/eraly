@@ -1,0 +1,222 @@
+{# templates/repro/bulk_action_mass.html #}
+{% extends "base.html" %}
+{% load static %}
+{% load ui_extras %} {# necesita filtros: get_item, uspace, isin (ver nota al final) #}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+    <h2 class="card-title">{{ title }}</h2>
+
+    <form method="post" id="massForm">
+      {% csrf_token %}
+      {% for id in ids %}<input type="hidden" name="ids" value="{{ id }}">{% endfor %}
+      {% if grupo_id %}<input type="hidden" name="gid" value="{{ grupo_id }}">{% endif %}
+
+      {# ====== CONTROLES DE SINCRONÍA Y ÁMBITO ====== #}
+      <div class="rounded-xl border p-3 mb-3 flex flex-wrap gap-4 items-center">
+        <div class="flex items-center gap-2">
+          <input id="autoSync" type="checkbox" class="toggle toggle-success" checked>
+          <label for="autoSync" class="text-sm">Sincronía automática</label>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <span class="text-slate-500">Aplicar a:</span>
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="radio" name="scope" value="all" checked class="radio radio-sm">
+            <span>Todas</span>
+          </label>
+          <label class="flex items-center gap-1 cursor-pointer">
+            <input type="radio" name="scope" value="selected" class="radio radio-sm">
+            <span>Solo seleccionadas</span>
+          </label>
+        </div>
+        <div class="text-xs text-slate-500">
+          Tip: puedes editar manualmente cualquier fila después de sincronizar.
+        </div>
+      </div>
+
+      {# ====== ENCABEZADO (valores comunes) + BOTÓN "APLICAR" POR COLUMNA ====== #}
+      <div class="grid md:grid-cols-2 gap-3 mb-2">
+        {% for f in header_fields %}
+          <div>
+            <div class="flex items-end gap-2">
+              <div class="grow">
+                <label class="form-label capitalize">{{ f|uspace }}</label>
+
+                {% with choices=choices_by_field|get_item:f %}
+                  {% if choices %}
+                    <select name="{{ f }}" data-col="{{ f }}" class="js-header select select-bordered w-full">
+                      <option value="">---------</option>
+                      {% for val, lab in choices %}
+                        <option value="{{ val }}">{{ lab }}</option>
+                      {% endfor %}
+                    </select>
+
+                  {% elif f == "asistido" %}
+                    <input type="checkbox" name="{{ f }}" data-col="{{ f }}" class="js-header checkbox">
+
+                  {% elif f|isin:header_date_fields %}
+                    <input type="date" name="{{ f }}" data-col="{{ f }}" class="js-header input input-bordered w-full"
+                           value="{{ today|date:'Y-m-d' }}">
+
+                  {% elif f|lower in 'dosis bcs lechones peso_prom' %}
+                    <input type="number" name="{{ f }}" data-col="{{ f }}" class="js-header input input-bordered w-full">
+
+                  {% else %}
+                    <input type="text" name="{{ f }}" data-col="{{ f }}" class="js-header input input-bordered w-full">
+                  {% endif %}
+                {% endwith %}
+              </div>
+
+              {# Botón para aplicar SOLO esta columna ahora, respetando el ámbito #}
+              <button type="button"
+                      class="btn btn-sm js-apply-col"
+                      data-col="{{ f }}"
+                      title="Aplicar este valor a filas (según ámbito)">
+                Aplicar
+              </button>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <hr class="my-2">
+
+      {# ====== TABLA POR HEMBRA (overrides) ====== #}
+      <div class="overflow-x-auto">
+        <table class="table w-full text-sm">
+          <thead>
+            <tr>
+              <th style="width:50px">
+                <input id="chk-all" type="checkbox" class="checkbox checkbox-sm" checked>
+              </th>
+              <th>Código</th>
+              {% for f in row_fields %}
+                <th class="capitalize">{{ f|uspace }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for h in hembras %}
+            <tr class="{% cycle '' 'bg-base-200' %}">
+              <td>
+                <input type="checkbox" name="row-{{ h.id }}-include" class="checkbox checkbox-sm" checked>
+              </td>
+              <td class="font-medium">{{ h.codigo }}</td>
+
+              {% for f in row_fields %}
+                {% with choices=choices_by_field|get_item:f %}
+                  <td>
+                    {% if choices %}
+                      <select name="row-{{ h.id }}-{{ f }}" data-row="{{ h.id }}" data-col="{{ f }}"
+                              class="js-row select select-bordered select-sm w-full">
+                        <option value="">—</option>
+                        {% for val, lab in choices %}
+                          <option value="{{ val }}">{{ lab }}</option>
+                        {% endfor %}
+                      </select>
+
+                    {% elif f == "asistido" %}
+                      <input type="checkbox" name="row-{{ h.id }}-asistido"
+                             data-row="{{ h.id }}" data-col="asistido"
+                             class="js-row checkbox checkbox-sm">
+
+                    {% elif f|isin:row_date_fields %}
+                      <input type="date" name="row-{{ h.id }}-{{ f }}"
+                             data-row="{{ h.id }}" data-col="{{ f }}"
+                             class="js-row input input-bordered input-sm w-full"
+                             value="{{ today|date:'Y-m-d' }}">
+
+                    {% elif f|lower in 'nacidos_totales nacidos_vivos nacidos_muertos momias adopciones_in adopciones_out lechones peso_prom bcs' %}
+                      <input type="number" name="row-{{ h.id }}-{{ f }}"
+                             data-row="{{ h.id }}" data-col="{{ f }}"
+                             class="js-row input input-bordered input-sm w-full" step="1" min="0">
+
+                    {% else %}
+                      <input type="text" name="row-{{ h.id }}-{{ f }}"
+                             data-row="{{ h.id }}" data-col="{{ f }}"
+                             class="js-row input input-bordered input-sm w-full">
+                    {% endif %}
+                  </td>
+                {% endwith %}
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-4">
+        <button class="btn btn-success">Aplicar</button>
+        <a class="btn btn-ghost" href="{% if grupo_id %}{% url 'groups:detail' grupo_id %}{% else %}{% url 'animals:hembras_list' %}{% endif %}">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Helpers de selección por ÁMBITO
+  function scopeMode(){
+    const el = document.querySelector('input[name="scope"]:checked');
+    return el ? el.value : 'all';
+  }
+  function rowsToAffect(col){
+    // Devuelve NodeList de inputs/selects de la columna 'col' respetando el ámbito
+    const all = Array.from(document.querySelectorAll(`.js-row[data-col="${col}"]`));
+    if (scopeMode() === 'all') return all;
+    // Solo filas seleccionadas (checkbox -include marcado)
+    const selectedIds = new Set(
+      Array.from(document.querySelectorAll('input[name$="-include"]:checked'))
+        .map(cb => cb.name.replace('row-','').replace('-include',''))
+    );
+    return all.filter(el => selectedIds.has(el.getAttribute('data-row')));
+  }
+
+  // Copia valor a filas (inputs/select/checkbox)
+  function setRowValue(el, value){
+    if (el.tagName === 'SELECT'){
+      el.value = value ?? '';
+    } else if (el.type === 'checkbox') {
+      el.checked = !!value;
+    } else {
+      el.value = value ?? '';
+    }
+  }
+
+  // Seleccionar todo
+  const chkAll = document.getElementById('chk-all');
+  if (chkAll){
+    chkAll.addEventListener('change', () => {
+      document.querySelectorAll('input[name$="-include"]').forEach(cb => cb.checked = chkAll.checked);
+    });
+  }
+
+  // Sincronía
+  const autoSync = document.getElementById('autoSync');
+
+  // Cambios en encabezado → filas (automático según toggle)
+  document.querySelectorAll('.js-header').forEach(h => {
+    const col = h.getAttribute('data-col');
+    const handler = () => {
+      if (!autoSync.checked) return; // solo en automático
+      const value = (h.type === 'checkbox') ? h.checked : h.value;
+      rowsToAffect(col).forEach(el => setRowValue(el, value));
+    };
+    h.addEventListener('change', handler);
+    // valor inicial visible (útil para fechas hoy)
+    if (h.value || h.type === 'checkbox') handler();
+  });
+
+  // Botón "Aplicar" por columna (si la sincronía automática está OFF)
+  document.querySelectorAll('.js-apply-col').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const col = btn.getAttribute('data-col');
+      const header = document.querySelector(`.js-header[data-col="${col}"]`);
+      const value = header ? (header.type === 'checkbox' ? header.checked : header.value) : '';
+      rowsToAffect(col).forEach(el => setRowValue(el, value));
+    });
+  });
+})();
+</script>
+{% endblock %}

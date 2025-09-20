@@ -1,0 +1,25 @@
+{# templates/ui/home_menu.html #}
+{% extends "base.html" %}
+{% block content %}
+<div class="grid md:grid-cols-2 gap-6">
+
+  <!-- Informes -->
+  <section class="bg-white rounded-xl border md:col-span-2">
+    <div class="p-4 border-b">
+      <h2 class="text-2xl font-semibold flex items-center gap-2">
+        <span class="icon-badge bg-lime-50 text-lime-700 border-lime-200">📊</span>
+        Informes
+      </h2>
+    </div>
+    <div class="p-4 grid sm:grid-cols-2 lg:grid-cols-4 gap-2">
+      <a class="tile" href="{% url 'reports:kpis' %}">
+        <span class="icon-badge">📈</span><div><div class="font-medium">KPIs</div></div>
+      </a>
+      <a class="tile" href="{% url 'reports:report_produccion' %}">
+        <span class="icon-badge">📄</span><div><div class="font-medium">Producción</div></div>
+      </a>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

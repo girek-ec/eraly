@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+    <div class="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 justify-between">
+      <h2 class="card-title">Ingredientes</h2>
+      <a href="{% url 'feed:ingredientes-new' %}" class="btn btn-primary btn-sm">✚ Nuevo</a>
+    </div>
+
+    <!-- móvil -->
+    <ul class="md:hidden mt-3 grid gap-2">
+      {% for it in items %}
+      <li class="rounded-xl border border-slate-200 p-3 shadow-sm odd:bg-slate-50 even:bg-white">
+        <div class="flex justify-between">
+          <div class="font-semibold">{{ it.nombre }}</div>
+          <span class="badge badge-ghost badge-sm">{{ it.unidad_compra }}</span>
+        </div>
+        <div class="text-sm text-slate-600">Costo/Kg: {{ it.precio_unitario|default:"0" }}</div>
+        <div class="mt-2 flex gap-2">
+          <a class="btn btn-ghost btn-xs" href="{% url 'feed:ingredientes-edit' it.pk %}">✎ Editar</a>
+          <a href="{% url 'feed:ingredientes-del' it.pk %}" class="btn btn-error btn-xs btn-outline">🗑 Eliminar</a>
+  
+        </div>
+      </li>
+      {% empty %}
+      <li class="text-center text-slate-500 py-6">Sin registros</li>
+      {% endfor %}
+    </ul>
+
+    <!-- escritorio -->
+    <div class="overflow-x-auto mt-3 hidden md:block">
+      <table class="table table-zebra w-full text-sm">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Alias</th>
+            <th>Unidad compra</th>
+            <th>Costo/Kg</th>
+            <th>Proveedor</th>
+            <th>Activo</th>
+            <th class="w-36">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for it in items %}
+          <tr>
+            <td class="font-medium">{{ it.nombre }}</td>
+            <td class="max-w-[20ch] truncate">{{ it.alias|default:"—" }}</td>
+            <td>{{ it.unidad_compra }}</td>
+            <td>{{ it.precio_unitario }}</td>
+            <td>{{ it.proveedor|default:"—" }}</td>
+            <td>{% if it.activo %}<span class="badge badge-success badge-sm">Sí</span>{% else %}<span class="badge badge-ghost badge-sm">No</span>{% endif %}</td>
+            <td>
+              <a class="btn btn-ghost btn-xs" href="{% url 'feed:ingredientes-edit' it.pk %}">✎ Editar</a>
+              <a href="{% url 'feed:ingredientes-del' it.pk %}" class="btn btn-error btn-xs btn-outline">🗑 Eliminar</a>
+
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-slate-500 py-6">Sin registros</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+<div class="flex items-start gap-3">
+  <div class="text-slate-500 text-sm mt-[2px]" style="width:110px">{{ fecha|date:"d/m/Y" }}</div>
+  <div class="font-medium w-28">{{ tipo }}</div>
+  <div class="flex-1 text-slate-700">
+    {% if tipo == "Servicio" %}
+      {{ obj.get_tipo_display }}{% if obj.semen %} · Semen: {{ obj.semen.codigo }}{% endif %}{% if obj.macho %} · Macho: {{ obj.macho.codigo }}{% endif %}{% if obj.fpp %} · FPP {{ obj.fpp|date:"d/m/Y" }}{% endif %}
+    {% elif tipo == "Chequeo" %}
+      {{ obj.metodo }} · <b>{{ obj.get_resultado_display }}</b>
+    {% elif tipo == "Movimiento" %}
+      {% if obj.desde %}{{ obj.get_desde_display }} → {% endif %}{{ obj.get_hacia_display }}
+    {% elif tipo == "Parto" %}
+      Tot: {{ obj.nacidos_totales }} · Vivos: {{ obj.nacidos_vivos }} · Muertos: {{ obj.nacidos_muertos }} · Momias: {{ obj.momias }}
+    {% elif tipo == "Destete" %}
+      Lechones: {{ obj.lechones }}{% if obj.peso_prom %} · Peso prom: {{ obj.peso_prom }}kg{% endif %}{% if obj.grupo_destino %} · Grupo: {{ obj.grupo_destino.codigo }}{% endif %}
+    {% elif tipo == "BCS" %}
+      BCS: {{ obj.bcs }}
+    {% elif tipo == "Salud" %}
+      {{ obj.get_tipo_display }}{% if obj.tratamiento %} · Tto: {{ obj.tratamiento }}{% endif %}
+    {% else %}
+      {{ obj }}
+    {% endif %}
+    {% if obj.observacion %}<div class="text-slate-500 text-xs">{{ obj.observacion }}</div>{% endif %}
+  </div>
+</div>

@@ -1,0 +1,86 @@
+{% load form_extras %}
+<div class="rounded-2xl shadow-xl border border-base-200 bg-base-100 overflow-hidden">
+  <!-- Cabecera con gradiente -->
+  <div class="bg-gradient-to-r from-primary/15 via-accent/10 to-secondary/10 px-5 py-4">
+    <div class="flex items-center justify-between">
+      <h2 class="text-xl font-bold flex items-center gap-3">
+        <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-content">✚</span>
+        {{ title }}
+      </h2>
+      {% if cancel_url %}
+        <a href="{{ cancel_url }}" class="btn btn-sm btn-ghost">← Volver</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="p-5" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-error mb-4">
+        <div>
+          <span class="font-semibold">Revisa el formulario:</span>
+          <ul class="list-disc pl-5">
+            {% for e in form.non_field_errors %}
+              <li>{{ e }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- GRID: 1 col (móvil), 2 (md), 3 (xl) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      {% for field in form.visible_fields %}
+        <div class="form-control">
+          <label class="label pb-1">
+            <span class="label-text font-medium">{{ field.label }}</span>
+            {% if field.field.required %}
+              <span class="badge badge-primary badge-sm ml-2">Req</span>
+            {% endif %}
+          </label>
+
+          {% if field|is_checkbox %}
+            <label class="flex items-center gap-3 mt-2">
+              {{ field|as_control:"primary" }}
+              <span>{{ field.help_text }}</span>
+            </label>
+          {% elif field|is_select %}
+            <div class="join w-full">
+              {{ field|as_control:"primary"|safe }}
+            </div>
+          {% elif field|is_textarea %}
+            {{ field|as_control:"primary"|safe }}
+          {% else %}
+            {{ field|as_control:"primary"|safe }}
+          {% endif %}
+
+          {% if field.errors %}
+            <label class="label pt-1">
+              <span class="label-text-alt text-error">
+                {% for e in field.errors %}{{ e }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+              </span>
+            </label>
+          {% elif field.help_text %}
+            <label class="label pt-1">
+              <span class="label-text-alt text-slate-500">{{ field.help_text|safe }}</span>
+            </label>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Barra de acciones sticky con sombra y color -->
+    <div class="mt-6 sticky bottom-0 left-0 bg-base-100 border-t border-base-200 pt-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <button type="submit" class="btn btn-primary shadow-md">💾 Guardar</button>
+        {% if cancel_url %}
+          <a class="btn btn-outline">Cancelar</a>
+        {% endif %}
+        {% if delete_url %}
+          <a href="{{ delete_url }}" class="btn btn-error btn-outline ml-auto">Eliminar</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</div>

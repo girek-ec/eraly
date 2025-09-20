@@ -1,0 +1,33 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+  {% for k,v in kpis.items %}
+  <div class="bg-white p-4 rounded-xl border">
+    <div class="text-xs text-slate-500">{{ k|title }}</div>
+    <div class="text-2xl font-semibold">{{ v }}</div>
+  </div>
+  {% endfor %}
+</div>
+<div class="grid md:grid-cols-2 gap-4 mt-4">
+  <div class="bg-white p-4 rounded-xl border">
+    <h3 class="font-semibold mb-2">Partos / Destetados</h3>
+    <div id="chart1"></div>
+  </div>
+  <div class="bg-white p-4 rounded-xl border">
+    <h3 class="font-semibold mb-2">Estructura reproductiva</h3>
+    <div id="chart2"></div>
+  </div>
+</div>
+<script>
+const series = {{ series_prod|safe }};
+const meses = series.map(s=>s.periodo);
+Plotly.newPlot('chart1',[
+  {x: meses, y: series.map(s=>s.partos), type:'bar', name:'Partos'},
+  {x: meses, y: series.map(s=>s.destetados), type:'scatter', mode:'lines+markers', name:'Destetados'}
+], {margin:{t:10}});
+Plotly.newPlot('chart2',[
+  {labels:['Nuevas','Prenadas','Lactantes','Destetadas'], values:[12, 85, 30, 18], type:'pie'}
+], {margin:{t:10}});
+</script>
+{% endblock %}

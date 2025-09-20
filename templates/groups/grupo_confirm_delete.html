@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %} · Eliminar grupo{% endblock %}
+{% block content %}
+<div class="max-w-xl mx-auto">
+  <div class="card bg-base-100 shadow">
+    <div class="card-body">
+      <h2 class="card-title">Eliminar grupo</h2>
+      <p>¿Confirma que desea eliminar el grupo <b>{{ object.codigo }}</b>?</p>
+      <form method="post" class="mt-4">
+        {% csrf_token %}
+        <div class="flex gap-2 justify-end">
+          <a href="{% url 'groups:list' %}" class="btn btn-soft">Cancelar</a>
+          <button class="btn btn-error" type="submit">Eliminar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

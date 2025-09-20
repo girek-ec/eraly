@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+
+<form method="post" class="max-w-3xl mx-auto">
+  {% csrf_token %}
+  {% for id in ids %}
+    <input type="hidden" name="ids" value="{{ id }}">
+  {% endfor %}
+
+  <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="p-4 md:p-6">
+      <h2 class="text-lg md:text-xl font-semibold text-slate-800">{{ title }}</h2>
+      <p class="text-slate-600 text-sm mt-1">
+        Aplicar a <strong>{{ total }}</strong> hembras seleccionadas.
+      </p>
+
+      <div class="mt-4">
+        <details class="collapse bg-base-100 border border-slate-200 rounded-xl">
+          <summary class="collapse-title text-sm font-medium">Ver muestra (máx. 50)</summary>
+          <div class="collapse-content">
+            <ul class="grid grid-cols-2 md:grid-cols-3 gap-2 text-sm mt-2">
+              {% for h in hembras %}
+                <li class="px-3 py-2 rounded-lg border">{{ h.codigo }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </details>
+      </div>
+
+      <!-- Reutilizamos tu estilo de forms -->
+      <div class="mt-5 grid grid-cols-1 gap-3">
+        {% for f in form.visible_fields %}
+          <div>
+            <label class="block text-sm text-slate-600 mb-1" for="{{ f.id_for_label }}">
+              {{ f.label }}{% if f.field.required %} <span class="text-rose-600">*</span>{% endif %}
+            </label>
+            {{ f }}
+            {% if f.help_text %}<p class="text-xs text-slate-500 mt-1">{{ f.help_text }}</p>{% endif %}
+            {% if f.errors %}<p class="text-xs text-rose-600 mt-1">{{ f.errors|striptags }}</p>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-200 flex items-center gap-2">
+      <button class="btn btn-primary">Aplicar a todas</button>
+      <a href="{% url 'animals:hembras_list' %}" class="btn btn-ghost">Cancelar</a>
+    </div>
+  </div>
+</form>
+
+{% endblock %}

@@ -1,0 +1,289 @@
+<!-- templates/partials/sidebar.html -->
+<nav
+  x-data="sidebarAccordion({compact: true})"
+  class="menu bg-base-100 rounded-box shadow p-2 w-50 md:w-55 lg:w-55 z-30"
+>
+  <ul class="space-y-2">
+
+    {# ===== PRINCIPAL ===== #}
+    {% url "home" as u_home %}
+    <li>
+      <a class="side-link {% if request.path == u_home %}active{% endif %}"
+         href="{{ u_home }}">
+        <span class="icon-badge">🏠</span>
+        <span class="truncate">Principal</span>
+      </a>
+    </li>
+
+    <li class="menu-title mt-1">Entrada</li>
+
+    {# ===== ENTRADA ===== #}
+    <li>
+      <button type="button" class="side-link justify-between" @click="open('entrada')">
+        <div class="flex items-center gap-2">
+          <span class="icon-badge bg-amber-50 text-amber-700 border-amber-200">✍️</span>
+          <span class="font-medium">Entrada</span>
+        </div>
+        <span class="ph ph-caret-down transition-transform" :class="opened==='entrada' ? 'rotate-180' : ''"></span>
+      </button>
+
+      <div x-show="opened==='entrada'" x-collapse>
+        <ul class="submenu">
+          {% url "dataentry:entrada_rapida" as u_er %}
+          <li>
+            <a class="side-link {% if request.path == u_er %}active{% endif %}"
+               href="{{ u_er }}">
+              <span class="icon-badge">⚡️</span><span>Rápida</span>
+            </a>
+          </li>
+
+          {% url "dataentry:entrada_lotes" as u_el %}
+          <li>
+            <a class="side-link {% if request.path == u_el %}active{% endif %}"
+               href="{{ u_el }}">
+              <span class="icon-badge">⬆️</span><span>Por lotes</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </li>
+
+    {# ===== ANIMALES ===== #}
+<li>
+  <button type="button" class="side-link justify-between" @click="open('animales')">
+    <div class="flex items-center gap-2">
+      <span class="icon-badge bg-rose-50 text-rose-700 border-rose-200">🐷</span>
+      <span class="font-medium">Animales</span>
+    </div>
+    <span class="ph ph-caret-down transition-transform" :class="opened==='animales' ? 'rotate-180' : ''"></span>
+  </button>
+
+  <div x-show="opened==='animales'" x-collapse>
+    <ul class="submenu">
+      {# 🔹 INDIVIDUOS #}
+      {% url "animals:individuos_list" as u_anim_i %}
+      <li>
+        <a class="side-link {% if request.path == u_anim_i %}active{% endif %}"
+           href="{{ u_anim_i }}">
+          <span class="icon-badge">🐽</span><span>Individuos</span>
+        </a>
+      </li>
+
+      {% url "animals:hembras_list" as u_anim_h %}
+      <li>
+        <a class="side-link {% if request.path == u_anim_h %}active{% endif %}"
+           href="{{ u_anim_h }}">
+          <span class="icon-badge">♀</span><span>Hembras R.</span>
+        </a>
+      </li>
+
+      {% url "animals:machos_list" as u_anim_m %}
+      <li>
+        <a class="side-link {% if request.path == u_anim_m %}active{% endif %}"
+           href="{{ u_anim_m }}">
+          <span class="icon-badge">♂</span><span>Machos R.</span>
+        </a>
+      </li>
+
+      {% url "animals:semen_list" as u_anim_s %}
+      <li>
+        <a class="side-link {% if request.path == u_anim_s %}active{% endif %}"
+           href="{{ u_anim_s }}">
+          <span class="icon-badge">🧪</span><span>Semen</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</li>
+
+
+    {# ===== GRUPOS ===== #}
+    <li>
+      <button type="button" class="side-link justify-between" @click="open('grupos')">
+        <div class="flex items-center gap-2">
+          <span class="icon-badge bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200">🗂️</span>
+          <span class="font-medium">Grupos</span>
+        </div>
+        <span class="ph ph-caret-down transition-transform" :class="opened==='grupos' ? 'rotate-180' : ''"></span>
+      </button>
+
+      <div x-show="opened==='grupos'" x-collapse>
+        <ul class="submenu">
+          {% url "groups:list" as u_grupos %}
+          <li>
+            <a class="side-link {% if request.path == u_grupos %}active{% endif %}"
+               href="{{ u_grupos }}">
+              <span class="icon-badge">📄</span><span>Listado / gestión</span>
+            </a>
+          </li>
+        <li><a class="side-link" href="{% url 'groups:checklist_select' %}">
+  <span class="icon-badge">✅</span><span>Checklist hoy</span></a></li>
+        </ul>
+      </div>
+    </li>
+
+    {# ===== ALIMENTACIÓN ===== #}
+    <li>
+      <button type="button" class="side-link justify-between" @click="open('feed')">
+        <div class="flex items-center gap-2">
+          <span class="icon-badge bg-amber-50 text-amber-700 border-amber-200">🌾</span>
+          <span class="font-medium">Alimentación</span>
+        </div>
+        <span class="ph ph-caret-down transition-transform" :class="opened==='feed' ? 'rotate-180' : ''"></span>
+      </button>
+
+      <div x-show="opened==='feed'" x-collapse>
+        <ul class="submenu">
+          {% url "feed:home" as u_feed_home %}
+          <li>
+            <a class="side-link {% if request.path == u_feed_home %}active{% endif %}"
+               href="{{ u_feed_home }}">
+              <span class="icon-badge">🏠</span><span>Inicio</span>
+            </a>
+          </li>
+
+          {% url "feed:entrada-grupo" as u_feed_eg %}
+          <li>
+            <a class="side-link {% if request.path == u_feed_eg %}active{% endif %}"
+               href="{{ u_feed_eg }}">
+              <span class="icon-badge">➕</span><span>Entrada a grupo</span>
+            </a>
+          </li>
+
+          {% url "feed:unidades-list" as u_feed_u %}
+          <li>
+            <a class="side-link {% if request.path == u_feed_u %}active{% endif %}"
+               href="{{ u_feed_u }}">
+              <span class="icon-badge">⚖️</span><span>Unidades</span>
+            </a>
+          </li>
+
+          {% url "feed:nutrientes-list" as u_feed_n %}
+          <li>
+            <a class="side-link {% if request.path == u_feed_n %}active{% endif %}"
+               href="{{ u_feed_n }}">
+              <span class="icon-badge">🧪</span><span>Nutrientes</span>
+            </a>
+          </li>
+
+          {% url "feed:ingredientes-list" as u_feed_i %}
+          <li>
+            <a class="side-link {% if request.path == u_feed_i %}active{% endif %}"
+               href="{{ u_feed_i }}">
+              <span class="icon-badge">📦</span><span>Ingredientes</span>
+            </a>
+          </li>
+
+          {% url "feed:raciones-list" as u_feed_r %}
+          <li>
+            <a class="side-link {% if request.path == u_feed_r %}active{% endif %}"
+               href="{{ u_feed_r }}">
+              <span class="icon-badge">🥣</span><span>Raciones</span>
+            </a>
+          </li>
+        <li><a class="side-link" href="{% url 'feed:delivery_list' %}"><span class="icon-badge">🧪</span><span>Entregas</span></a></li>
+<li><a class="side-link" href="{% url 'feed:kardex_list' %}"><span class="icon-badge">📦</span><span>Kardex</span></a></li>
+        
+        </ul>
+      </div>
+    </li>
+
+{# ===== INFORMES ===== #}
+<li class="menu-title mt-1">Panel e informes</li>
+<li>
+  <button type="button" class="side-link justify-between" @click="open('reportes')">
+    <div class="flex items-center gap-2">
+      <span class="icon-badge bg-lime-50 text-lime-700 border-lime-200">📊</span>
+      <span class="font-medium">Informes</span>
+    </div>
+    <span class="ph ph-caret-down transition-transform"
+          :class="opened==='reportes' ? 'rotate-180' : ''"></span>
+  </button>
+
+  <div x-show="opened==='reportes'" x-collapse>
+    <ul class="submenu">
+      {# Resumen granja (nuevo) #}
+{% url "reports:resumen" as u_resumen %}
+      <li>
+        <a class="side-link {% if request.path == u_resumen %}active{% endif %}" href="{{ u_resumen }}">
+  <span class="icon-badge">📊</span><span>Resumen granja</span>
+</a>
+      </li>
+
+      {# KPI’s existentes #}
+      {% url "reports:kpis" as u_kpis %}
+      <li>
+        <a class="side-link {% if request.path == u_kpis %}active{% endif %}"
+           href="{{ u_kpis }}">
+          <span class="icon-badge">📈</span><span>KPI’s</span>
+        </a>
+      </li>
+
+      {# Producción existente #}
+      {% url "reports:report_produccion" as u_prod %}
+      <li>
+        <a class="side-link {% if request.path == u_prod %}active{% endif %}"
+           href="{{ u_prod }}">
+          <span class="icon-badge">📄</span><span>Producción</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</li>
+
+  </ul>
+</nav>
+
+<style>
+  /* ---- TAMAÑO COMPACTO ---- */
+  .menu .side-link{
+    display:flex; align-items:center; gap:.45rem;
+    padding:.35rem .5rem; border-radius:.5rem; font-size:.9rem;
+    line-height:1.2; pointer-events:auto;
+  }
+  .menu .icon-badge{
+    width:1.75rem; height:1.75rem; font-size:.9rem;
+    display:inline-flex; align-items:center; justify-content:center;
+    border-radius:9999px;
+  }
+  .menu .menu-title{
+    font-size:.75rem; text-transform:uppercase; letter-spacing:.04em;
+    color:rgb(100 116 139); padding:0 .5rem;
+  }
+
+  /* Hover/activo SOLO en el enlace (no en todo el li) */
+  .menu .side-link:hover{ background-color:rgb(241 245 249); }
+  .menu .side-link.active{
+    background-color:rgba(16,185,129,.13);
+    color:rgb(4,120,87); font-weight:600;
+  }
+
+  /* Submenús transparentes que no tapan clicks */
+  .menu li > ul, .menu li > div, .menu li > div > ul{
+    background:transparent !important; box-shadow:none !important; position:static;
+  }
+
+  /* --- Ajuste de sangría para submenús (más a la izquierda) --- */
+  .menu .submenu{
+    margin-left:.25rem;          /* mueve el bloque un poco a la izquierda */
+    padding-left:.5rem;          /* menos sangría interna */
+    border-left:2px solid rgb(226 232 240); /* línea vertical (slate-200) */
+  }
+  .menu .submenu .side-link{ padding-left:.25rem; }
+
+  /* Menú por encima del contenido */
+  .menu{ position:relative; z-index:30; }
+</style>
+
+<script>
+  function sidebarAccordion({compact = true} = {}) {
+    const KEY = 'sidebar_opened_one_v1';
+    return {
+      opened: localStorage.getItem(KEY) || '',
+      open(id){
+        this.opened = (this.opened === id) ? '' : id;
+        localStorage.setItem(KEY, this.opened);
+      }
+    }
+  }
+</script>

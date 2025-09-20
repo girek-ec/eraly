@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+  <div class="flex items-center justify-between mb-4">
+    <h1 class="text-2xl font-semibold">Historial de checklist</h1>
+
+    <form method="get" class="flex flex-wrap items-end gap-2">
+      <div>
+        <label class="label"><span class="label-text">Lote</span></label>
+        {{ form.grupo }}
+      </div>
+      <div>
+        <label class="label"><span class="label-text">Desde</span></label>
+        {{ form.desde }}
+      </div>
+      <div>
+        <label class="label"><span class="label-text">Hasta</span></label>
+        {{ form.hasta }}
+      </div>
+      <button class="btn btn-ghost rounded-xl">Filtrar</button>
+    </form>
+  </div>
+
+  <div class="overflow-x-auto bg-white border rounded-2xl shadow-sm">
+    <table class="table w-full text-sm">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Turno</th>
+          <th>Lote</th>
+          <th>Plantilla</th>
+          <th>Completado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.fecha|date:"d/m/Y" }}</td>
+          <td>{{ r.turno }}</td>
+          <td>{{ r.grupo__codigo }}</td>
+          <td>{{ r.template__nombre }}</td>
+          <td>{{ r.hechos|default:0 }}/{{ r.total }}</td>
+          <td>
+            <a class="btn btn-ghost btn-xs"
+               href="{% url 'groups:checklist_hoy' r.grupo_id r.template_id %}?grupo={{ r.grupo_id }}&turno={{ r.turno }}&fecha={{ r.fecha|date:'Y-m-d' }}">
+              Abrir
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-slate-500 py-6">Sin registros</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

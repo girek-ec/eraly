@@ -1,0 +1,40 @@
+<!-- templates/feed/raciones_form.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="card bg-base-100 border shadow-xl">
+  <div class="card-body">
+    <h2 class="card-title">Ración</h2>
+    <form method="post">
+      {% csrf_token %}
+      <div class="grid md:grid-cols-2 gap-3">
+        {{ form.as_p }}
+      </div>
+
+      <h3 class="font-semibold mt-4">Ingredientes (kg por 100 kg)</h3>
+      {{ items.management_form }}
+      <div class="space-y-2">
+        {% for f in items %}
+          <div class="grid md:grid-cols-3 gap-2 p-2 border rounded-lg">
+            {{ f.ingrediente }} {{ f.inclusion_kg }} {{ f.precio_unitario }} {{ f.DELETE }}
+          </div>
+        {% endfor %}
+      </div>
+
+      <h3 class="font-semibold mt-4">Restricciones de nutrientes</h3>
+      {{ rest.management_form }}
+      <div class="space-y-2">
+        {% for f in rest %}
+          <div class="grid md:grid-cols-4 gap-2 p-2 border rounded-lg">
+            {{ f.nutriente }} {{ f.minimo }} {{ f.maximo }} {{ f.DELETE }}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="mt-4">
+        <button class="btn btn-primary">Guardar</button>
+        <a href="{% url 'feed:raciones-list' %}" class="btn btn-ghost">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="card-title">Añadir miembros a {{ grupo.codigo }}</h2>
+      <a class="btn btn-ghost btn-sm" href="{% url 'groups:detail' grupo.id %}">← Volver</a>
+    </div>
+
+    <form method="get" class="mt-3">
+      <div class="flex gap-2">
+        <input class="input input-bordered w-full" type="text" name="q" value="{{ q }}" placeholder="Buscar por código / registro / nombre / EID">
+        <button class="btn">Buscar</button>
+      </div>
+    </form>
+
+    <form method="post" class="mt-4">
+      {% csrf_token %}
+      <div class="bg-white rounded-2xl border p-3 flex items-center justify-between">
+        <div class="text-sm text-slate-600">Candidatos (no pertenecen al grupo): {{ candidatos|length }}</div>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn btn-sm" id="btn-select-all">Seleccionar todo</button>
+          <button class="btn btn-primary btn-sm">Añadir seleccionados</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto mt-3">
+        <table class="table table-zebra w-full text-sm">
+          <thead>
+            <tr>
+              <th class="w-10"><input type="checkbox" id="chk-all" class="checkbox checkbox-sm"></th>
+              <th>Código</th>
+              <th class="hidden md:table-cell">Estado / Fase</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in candidatos %}
+            <tr>
+              <td><input type="checkbox" class="chk-item checkbox checkbox-sm checkbox-primary" name="ids" value="{{ it.id }}"></td>
+              <td class="font-medium">{{ it.codigo }}</td>
+              <td class="hidden md:table-cell">
+                {% if grupo.tipo == "INDIVIDUOS" %}
+                  {{ it.get_fase_display }}
+                {% elif grupo.tipo == "HEMBRAS" %}
+                  {{ it.estado|default:"—" }}
+                {% else %}—{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center text-slate-500 py-6">No hay candidatos disponibles.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+  const all = document.getElementById('chk-all');
+  const items = () => Array.from(document.querySelectorAll('.chk-item'));
+  if (all) all.addEventListener('change', () => items().forEach(x => x.checked = all.checked));
+  const btn = document.getElementById('btn-select-all');
+  if (btn) btn.addEventListener('click', () => { items().forEach(x => x.checked = true); });
+})();
+</script>
+{% endblock %}

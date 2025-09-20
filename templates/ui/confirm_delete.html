@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-xl mx-auto bg-white p-6 rounded-xl shadow">
+  <h2 class="text-xl font-semibold mb-3">{{ title }}</h2>
+  <p class="mb-6">¿Seguro que deseas eliminar <strong>{{ object }}</strong>?</p>
+  <form method="post">
+    {% csrf_token %}
+    <div class="flex gap-3">
+      <button class="btn btn-error" type="submit">Sí, eliminar</button>
+      <a class="btn" href="javascript:history.back()">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

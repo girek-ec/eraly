@@ -1,0 +1,77 @@
+{# templates/repro/bulk_start.html #}
+{% extends "base.html" %}
+{% block content %}
+
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+    <h2 class="card-title">Acción masiva: {{ accion|title }} — {{ grupo.codigo }}</h2>
+
+    <form method="post" action="{% url 'repro:hembra_bulk_apply' %}">
+      {% csrf_token %}
+      <input type="hidden" name="grupo_id" value="{{ grupo.id }}">
+      <input type="hidden" name="accion" value="{{ accion }}">
+      <input type="hidden" name="ids_csv" value="{{ ids_csv }}">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-2">
+        <div>
+          <label class="form-label">Fecha</label>
+          <input type="date" name="fecha" value="{{ hoy|date:'Y-m-d' }}" class="input input-bordered w-full">
+        </div>
+
+        {% if accion == "servicio" %}
+          <div>
+            <label class="form-label">Tipo</label>
+            <select name="tipo" class="select select-bordered w-full">
+              <option value="IA">Inseminación</option>
+              <option value="MONTA">Monta</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Dosis</label>
+            <input type="number" name="dosis" value="1" min="1" class="input input-bordered w-full">
+          </div>
+        {% elif accion == "chequeo" %}
+          <div>
+            <label class="form-label">Método</label>
+            <input type="text" name="metodo" value="Ecografía" class="input input-bordered w-full">
+          </div>
+          <div>
+            <label class="form-label">Resultado</label>
+            <select name="resultado" class="select select-bordered w-full">
+              <option value="GESTANTE">Gestante</option>
+              <option value="VACIA">Vacía</option>
+              <option value="DUDA">Dudosa</option>
+            </select>
+          </div>
+        {% elif accion == "movimiento" %}
+          <div class="md:col-span-2">
+            <label class="form-label">Hacia</label>
+            <select name="hacia" class="select select-bordered w-full">
+              <option value="CUARENTENA">Cuarentena</option>
+              <option value="GESTACION" selected>Gestación</option>
+              <option value="MATERNIDAD">Maternidad</option>
+              <option value="LACTANCIA">Lactancia</option>
+              <option value="REPRO">Reproductoras</option>
+            </select>
+          </div>
+        {% elif accion == "destete" %}
+          <div>
+            <label class="form-label">Lechones por hembra (opcional)</label>
+            <input type="number" name="lechones" min="0" class="input input-bordered w-full">
+          </div>
+        {% endif %}
+      </div>
+        
+        <div class="mt-4">
+          <button class="btn btn-primary">Aplicar</button>
+          {% if grupo_id %}
+            <a class="btn btn-ghost" href="{% url 'groups:detail' grupo_id %}">Cancelar</a>
+          {% else %}
+            <a class="btn btn-ghost" href="{% url 'groups:list' %}">Cancelar</a>
+          {% endif %}
+        </div>
+    </form>
+  </div>
+</div>
+
+{% endblock %}

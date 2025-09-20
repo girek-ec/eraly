@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+  <h1 class="text-2xl font-semibold mb-4">
+    {% if object %}Editar entrega de alimento{% else %}Nueva entrega de alimento{% endif %}
+  </h1>
+
+  <form method="post" novalidate class="card bg-white rounded-2xl border shadow-sm">
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="p-4 bg-rose-50 text-rose-700 rounded-t-2xl text-sm">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <div class="p-4 md:p-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-sm text-slate-600 mb-1" for="{{ form.fecha.id_for_label }}">Fecha</label>
+        {{ form.fecha }}
+        {% if form.fecha.errors %}<p class="text-rose-600 text-sm mt-1">{{ form.fecha.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm text-slate-600 mb-1" for="{{ form.turno.id_for_label }}">Turno</label>
+        {{ form.turno }}
+        {% if form.turno.errors %}<p class="text-rose-600 text-sm mt-1">{{ form.turno.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div>
+        <label class="block text-sm text-slate-600 mb-1" for="{{ form.lote.id_for_label }}">Lote / Grupo</label>
+        {{ form.lote }}  {# ← IMPORTANTE: el campo es 'lote' #}
+        {% if form.lote.errors %}<p class="text-rose-600 text-sm mt-1">{{ form.lote.errors.0 }}</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="p-4 md:p-6 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t">
+      <div>
+        <label class="block text-sm text-slate-600 mb-1" for="{{ form.racion.id_for_label }}">Ración</label>
+        {{ form.racion }}
+        {% if form.racion.errors %}<p class="text-rose-600 text-sm mt-1">{{ form.racion.errors.0 }}</p>{% endif %}
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm text-slate-600 mb-1" for="{{ form.kg_totales.id_for_label }}">Kg totales</label>
+          {{ form.kg_totales }}
+          {% if form.kg_totales.errors %}<p class="text-rose-600 text-sm mt-1">{{ form.kg_totales.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+          <label class="block text-sm text-slate-600 mb-1" for="{{ form.cabezas_dia.id_for_label }}">Cabezas día</label>
+          {{ form.cabezas_dia }}
+          {% if form.cabezas_dia.errors %}<p class="text-rose-600 text-sm mt-1">{{ form.cabezas_dia.errors.0 }}</p>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 md:p-6 border-t">
+      <label class="block text-sm text-slate-600 mb-1" for="{{ form.observacion.id_for_label }}">Observación</label>
+      {{ form.observacion }}
+      {% if form.observacion.errors %}<p class="text-rose-600 text-sm mt-1">{{ form.observacion.errors.0 }}</p>{% endif %}
+    </div>
+
+    <div class="px-4 md:px-6 py-4 border-t flex gap-2">
+      <button type="submit" class="btn btn-primary">Guardar</button>
+      <a href="{% url 'feed:delivery_list' %}" class="btn btn-ghost">Cancelar</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

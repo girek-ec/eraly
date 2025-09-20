@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+    <div class="flex items-center justify-between">
+      <h2 class="card-title">Historial · {{ grupo.codigo }}</h2>
+      <a href="{{ grupo.get_absolute_url }}" class="btn btn-ghost btn-sm">← Volver al grupo</a>
+    </div>
+
+    <div class="overflow-x-auto mt-3">
+      <table class="table w-full text-sm">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Acción</th>
+            <th>Tipo</th>
+            <th class="text-right">Cant.</th>
+            <th>Usuario</th>
+            <th>Estado</th>
+            <th>Datos</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr class="hover">
+            <td class="whitespace-nowrap">{{ log.fecha_hora|date:"d/m/Y H:i" }}</td>
+            <td>{{ log.get_accion_display }}</td>
+            <td>{{ log.get_tipo_miembro_display }}</td>
+            <td class="text-right">{{ log.cantidad }}</td>
+            <td>{{ log.usuario|default:"—" }}</td>
+            <td class="whitespace-nowrap">
+              {% if log.estado_previo or log.estado_nuevo %}
+                {{ log.estado_previo|default:"—" }} → {{ log.estado_nuevo|default:"—" }}
+              {% else %}—{% endif %}
+            </td>
+            <td class="max-w-[40ch] truncate" title="{{ log.payload }}">{{ log.payload }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="text-center text-slate-500 py-6">Sin registros.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

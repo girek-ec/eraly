@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block title %}Resumen de Granja{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-3 md:px-6 py-4 print:px-0 print:max-w-none">
+  <!-- Encabezado -->
+  <header class="mb-3 print:mb-2">
+    <h1 class="text-xl md:text-2xl font-semibold flex items-center gap-2">
+      <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-green-100 text-green-800">📊</span>
+      Resumen de Granja
+    </h1>
+    <p class="text-xs md:text-sm text-slate-500">
+      Vista general de estructura, reproducción, lotes y sanidad.
+    </p>
+  </header>
+
+<!-- KPIs compactos (sin for en línea) -->
+<section class="grid grid-cols-2 lg:grid-cols-4 gap-3 print:grid-cols-4 print:gap-2">
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm print:shadow-none print:p-2 print:rounded-lg">
+    <div class="text-[12px] md:text-[13px] text-slate-500 leading-none">Animales totales</div>
+    <div class="text-xl md:text-2xl font-semibold text-slate-800 mt-1">{{ total_animales }}</div>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm print:shadow-none print:p-2 print:rounded-lg">
+    <div class="text-[12px] md:text-[13px] text-slate-500 leading-none">Hembras activas</div>
+    <div class="text-xl md:text-2xl font-semibold text-slate-800 mt-1">{{ hembras_activas }}</div>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm print:shadow-none print:p-2 print:rounded-lg">
+    <div class="text-[12px] md:text-[13px] text-slate-500 leading-none">Machos activos</div>
+    <div class="text-xl md:text-2xl font-semibold text-slate-800 mt-1">{{ machos_activos }}</div>
+  </div>
+
+  <div class="rounded-xl border border-slate-200 bg-white p-3 shadow-sm print:shadow-none print:p-2 print:rounded-lg">
+    <div class="text-[12px] md:text-[13px] text-slate-500 leading-none">Lotes activos</div>
+    <div class="text-xl md:text-2xl font-semibold text-slate-800 mt-1">{{ lotes_activos }}</div>
+  </div>
+</section>
+  <!-- Fila 1: pastel + barras -->
+  <section class="mt-3 grid gap-3 md:grid-cols-2 print:grid-cols-2 print:gap-2">
+    <div class="card-panel">
+      <h3 class="panel-title">Distribución del plantel</h3>
+      <!-- contenedor responsivo: usa ratio y limita altura -->
+      <div id="chart_pie" class="chart-slot" data-chart="pie"></div>
+    </div>
+
+    <div class="card-panel">
+      <h3 class="panel-title">Animales por categoría</h3>
+      <div id="chart_bar_categorias" class="chart-slot" data-chart="bar"></div>
+    </div>
+  </section>
+
+  <!-- Fila 2: hembras -->
+  <section class="mt-3 grid gap-3 lg:grid-cols-3 print:grid-cols-3 print:gap-2">
+    <div class="card-panel">
+      <h3 class="panel-title">Hembras: gestantes vs vacías</h3>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="kpi-tiny">
+          <div class="kpi-label">Activas</div>
+          <div class="kpi-value">{{ hembras_activas }}</div>
+        </div>
+        <div class="kpi-tiny">
+          <div class="kpi-label">Gestantes</div>
+          <div class="kpi-value">
+            {{ hembras_gestantes|default:0 }}
+          </div>
+        </div>
+        <div class="kpi-tiny">
+          <div class="kpi-label">Vacías</div>
+          <div class="kpi-value">
+            {{ hembras_vacias|default:0 }}
+          </div>
+        </div>
+      </div>
+      <div id="chart_line_gestantes" class="chart-slot mt-2" data-chart="line"></div>
+    </div>
+
+    <div class="card-panel lg:col-span-2">
+      <h3 class="panel-title">Partos por mes</h3>
+      <div id="chart_bar_partos" class="chart-slot" data-chart="bar"></div>
+    </div>
+  </section>
+
+  <!-- Fila 3: machos -->
+  <section class="mt-3 grid gap-3 lg:grid-cols-2 print:grid-cols-2 print:gap-2">
+    <div class="card-panel">
+      <h3 class="panel-title">Producción de semen por macho</h3>
+      <div id="chart_hbar_semen" class="chart-slot" data-chart="hbar"></div>
+    </div>
+    <div class="card-panel">
+      <h3 class="panel-title">Uso de semen por macho</h3>
+      <div id="chart_pie_uso" class="chart-slot" data-chart="pie"></div>
+    </div>
+  </section>
+
+  <!-- Fila 4: lotes -->
+  <section class="mt-3 card-panel">
+    <h3 class="panel-title">Animales por lote (apilado)</h3>
+    <div id="chart_stack_lotes" class="chart-slot" data-chart="stack"></div>
+  </section>
+</div>
+
+<!-- ====== ESTILOS compactos y de impresión ====== -->
+<style>
+  :root{
+    --gc-1:#16a34a; /* green-600 */
+    --gc-1-50:#dcfce7; /* green-50 */
+    --gc-2:#0ea5e9; /* sky-500 */
+    --gc-3:#f59e0b; /* amber-500 */
+    --gc-4:#64748b; /* slate-500 */
+    --panel-bg:#ffffff;
+    --panel-br:#e5e7eb;
+  }
+  .card-panel{
+    background:var(--panel-bg);
+    border:1px solid var(--panel-br);
+    border-radius:14px;
+    padding:12px;
+    box-shadow:0 1px 2px rgb(0 0 0 / .04);
+  }
+  .panel-title{
+    font-weight:600; margin-bottom:.35rem; color:#0f172a;
+    font-size:14px;
+  }
+  .kpi-tiny{ background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:.5rem .25rem; }
+  .kpi-label{ font-size:11px; color:#64748b; }
+  .kpi-value{ font-size:18px; font-weight:700; color:#0f172a; line-height:1; }
+
+  /* slot del gráfico: altura adaptable con mínimos según ancho */
+  .chart-slot{
+    width:100%;
+    /* Altura base pequeña; escalará por JS con ResizeObserver */
+    height:260px;
+  }
+
+  /* pantallas grandes: un poco más de alto pero sin invadir */
+  @media (min-width:1024px){
+    .chart-slot{ height:320px; }
+  }
+
+  /* Impresión A4: márgenes y alturas más contenidas */
+  @media print{
+    @page{ size: A4 portrait; margin: 10mm; }
+    .chart-slot{ height:230px !important; }
+    .card-panel{ box-shadow:none; page-break-inside: avoid; }
+    header, .panel-title{ margin-bottom:4px !important; }
+  }
+</style>
+
+<!-- ApexCharts CDN (si ya lo cargas en base.html, elimina esta línea) -->
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+
+<script>
+(function(){
+  // ======= Datos desde el contexto (fallbacks si faltan) =======
+  const HEMBRAS = Number({{ hembras_activas|default:"0" }});
+  const MACHOS  = Number({{ machos_activos|default:"0" }});
+  const LOTES = Number({{ lotes_activos|default:"0" }});
+
+  // Serie para pastel: estructura del plantel
+  const pieSeries = [HEMBRAS, MACHOS, LOTES];
+  const pieLabels = ["Hembras","Machos","Lotes"];
+
+  // Barras por categoría (mismo dataset, formato barras)
+  const barCategorias = {
+    series: [{ name: "Animales", data: [HEMBRAS, MACHOS, LOTES] }],
+    categories: pieLabels
+  };
+
+  // Línea de hembras gestantes (simulación si no hay serie temporal)
+  // Si ya traes una serie, reemplaza los valores y meses.
+  const lineGestantes = {
+    series: [{ name:"Gestantes", data: {{ serie_gestantes|default:"[2,3,2,4,3,5]"|safe }} }],
+    categories: {{ meses_graf|default:"['Ene','Feb','Mar','Abr','May','Jun']"|safe }}
+  };
+
+  // Partos por mes (barras)
+  const barPartos = {
+    series: [{ name:"Partos", data: {{ partos_por_mes|default:"[1,2,0,3,1,2]"|safe }} }],
+    categories: {{ meses_graf|default:"['Ene','Feb','Mar','Abr','May','Jun']"|safe }}
+  };
+
+  // Producción y uso de semen por macho (si no hay datos, placeholders)
+  const hbarSemen = {
+    labels: {{ machos_nombres|default:"['M1','M2','M3']"|safe }},
+    data:   {{ semen_por_macho|default:"[40,25,10]"|safe }}
+  };
+  const pieUso = {
+    labels: {{ machos_nombres|default:"['M1','M2','M3']"|safe }},
+    data:   {{ uso_semen_por_macho|default:"[50,30,20]"|safe }}
+  };
+
+  // Lotes apilados (simulación si no hay)
+  const stack = {
+    categorias: {{ lotes_nombres|default:"['Lote A','Lote B','Lote C']"|safe }},
+    series: [
+      { name:"Lechones",      data: {{ lotes_lechones|default:"[20,10,15]"|safe }} },
+      { name:"Engorde",       data: {{ lotes_engorde|default:"[10,15,12]"|safe }} },
+      { name:"Reproductores", data: {{ lotes_reproductores|default:"[5,4,6]"|safe }} },
+    ]
+  };
+
+  // ======= Paleta y UI =======
+  const palette = ["#10b981","#22c55e","#84cc16","#06b6d4","#94a3b8"];
+  const grid = { strokeDashArray: 3, borderColor: "#e2e8f0" };
+  const spark = { toolbar:{ show:false }, zoom:{ enabled:false } };
+  const font = "Inter, ui-sans-serif, system-ui, -apple-system";
+
+  function chartHeight(el){
+    // Altura adaptativa a ancho del contenedor
+    const w = el.clientWidth || 320;
+    if (w >= 1200) return 320;
+    if (w >= 900)  return 300;
+    if (w >= 640)  return 280;
+    return 240;
+  }
+
+  function mountPie(id, series, labels){
+    const el = document.querySelector(id);
+    if (!el) return;
+    const options = {
+      series, labels,
+      chart: { type:"donut", height: chartHeight(el), ...spark, foreColor:"#0f172a" },
+      colors: [palette[0], palette[2], palette[4]],
+      legend: { position:"right" },
+      dataLabels: { enabled:true, formatter:(v)=>v.toFixed(1)+"%" },
+      stroke: { width: 2 },
+      plotOptions: { pie:{ donut:{ size:"55%" } } }
+    };
+    const chart = new ApexCharts(el, options); chart.render();
+    observeSize(el, chart);
+  }
+
+  function mountBars(id, series, categories, horizontal=false, stacked=false){
+    const el = document.querySelector(id);
+    if (!el) return;
+    const options = {
+      series,
+      chart:{ type:"bar", height: chartHeight(el), stacked, ...spark, foreColor:"#0f172a" },
+      plotOptions:{ bar:{ horizontal, columnWidth: horizontal ? "55%" : "45%", borderRadius: 6 } },
+      grid, colors: [palette[1]],
+      xaxis:{ categories, labels:{ rotate:-15 } },
+      yaxis:{ decimalsInFloat:0 },
+      tooltip:{ theme:"light" }
+    };
+    const chart = new ApexCharts(el, options); chart.render();
+    observeSize(el, chart);
+  }
+
+  function mountLine(id, series, categories){
+    const el = document.querySelector(id);
+    if (!el) return;
+    const options = {
+      series,
+      chart:{ type:"line", height: chartHeight(el), ...spark, foreColor:"#0f172a" },
+      grid, colors:[palette[0]],
+      stroke:{ curve:"smooth", width:3 },
+      xaxis:{ categories },
+      markers:{ size:3 }
+    };
+    const chart = new ApexCharts(el, options); chart.render();
+    observeSize(el, chart);
+  }
+
+  // ResizeObserver para actualizar altura en vivo
+  function observeSize(el, chart){
+    const ro = new ResizeObserver(()=> chart.updateOptions({ chart:{ height: chartHeight(el) } }, false, true));
+    ro.observe(el);
+  }
+
+  // ======= Montaje =======
+  mountPie("#chart_pie", pieSeries, pieLabels);
+  mountBars("#chart_bar_categorias", barCategorias.series, barCategorias.categories, false, false);
+  mountLine("#chart_line_gestantes", lineGestantes.series, lineGestantes.categories);
+  mountBars("#chart_bar_partos", barPartos.series, barPartos.categories, false, false);
+  mountBars("#chart_hbar_semen", [{name:"Dosis", data: hbarSemen.data}], hbarSemen.labels, true, false);
+  mountPie("#chart_pie_uso", pieUso.data, pieUso.labels);
+  mountBars("#chart_stack_lotes", stack.series, stack.categorias, false, true);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+    <h2 class="card-title">{% if object %}Editar unidad{% else %}Nueva unidad{% endif %}</h2>
+
+    <form method="post" class="grid md:grid-cols-2 gap-3 mt-3">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div>{{ form.nombre.label_tag }}{{ form.nombre }}</div>
+      <div>{{ form.simbolo.label_tag }}{{ form.simbolo }}</div>
+
+      <div class="md:col-span-2 mt-2">
+        <button class="btn btn-primary">Guardar</button>
+        <a href="{% url 'feed:unidades-list' %}" class="btn btn-ghost">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

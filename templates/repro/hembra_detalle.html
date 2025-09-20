@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-6xl mx-auto">
+  <header class="mb-4">
+    <h1 class="text-xl md:text-2xl font-semibold flex items-center gap-2">
+      🐖 Ficha de Hembra · <span class="text-emerald-700">{{ hembra.codigo }}</span>
+    </h1>
+    <p class="text-slate-500 text-sm">
+      Genética: {{ hembra.genetica }} · Estado: <b>{{ hembra.estado }}</b> · Partos previos: {{ kpi_partos_previos }}
+    </p>
+  </header>
+
+  <!-- Acciones rápidas -->
+  <div class="flex flex-wrap gap-2 mb-4">
+    <a class="btn" href="{% url 'repro:nuevo_servicio' hembra.id %}">💉 Servicio</a>
+    <a class="btn" href="{% url 'repro:nuevo_chequeo' hembra.id %}">🩺 Chequeo preñez</a>
+    <a class="btn" href="{% url 'repro:nuevo_movimiento' hembra.id %}">🚚 Movimiento</a>
+    <a class="btn" href="{% url 'repro:nuevo_parto' hembra.id %}">👶 Parto</a>
+    <a class="btn" href="{% url 'repro:nuevo_destete' hembra.id %}">📦 Destete</a>
+    <a class="btn" href="{% url 'repro:nuevo_bcs' hembra.id %}">⚖️ BCS</a>
+    <a class="btn" href="{% url 'repro:nuevo_salud' hembra.id %}">➕ Salud</a>
+  </div>
+
+  <!-- KPIs -->
+  <section class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+    <div class="card">
+      <div class="kpi-label">FPP</div>
+      <div class="kpi-value">{{ kpi_fpp|date:"d/m/Y" }}</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Último parto</div>
+      <div class="kpi-value">{{ kpi_ultimo_parto|date:"d/m/Y" }}</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Último destete</div>
+      <div class="kpi-value">{{ kpi_ultimo_destete|date:"d/m/Y" }}</div>
+    </div>
+    <div class="card">
+      <div class="kpi-label">Partos previos</div>
+      <div class="kpi-value">{{ kpi_partos_previos }}</div>
+    </div>
+  </section>
+
+  <!-- Timeline -->
+  <section class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm print:shadow-none">
+    <h3 class="font-semibold mb-3">Línea de tiempo</h3>
+    <div class="space-y-3">
+      {% for fecha, tipo, obj in eventos %}
+        {% include "repro/_timeline_item.html" with fecha=fecha tipo=tipo obj=obj %}
+      {% empty %}
+        <p class="text-slate-500 text-sm">Sin eventos registrados.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+
+<style>
+.btn{border:1px solid rgb(203 213 225);padding:.45rem .8rem;border-radius:.75rem;background:white}
+.btn:hover{background:rgb(248 250 252)}
+.card{border:1px solid rgb(226 232 240);background:white;padding:.8rem;border-radius:.9rem}
+.kpi-label{font-size:.8rem;color:rgb(100 116 139)}
+.kpi-value{font-size:1.25rem;font-weight:600;color:rgb(15 23 42)}
+@media print{.btn{display:none}}
+</style>
+{% endblock %}

@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static dict_extras %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+    <h2 class="card-title">{{ title }}</h2>
+
+    <form method="post">
+      {% csrf_token %}
+      {% for id in ids %}<input type="hidden" name="ids" value="{{ id }}">{% endfor %}
+      {% if grupo_id %}<input type="hidden" name="gid" value="{{ grupo_id }}">{% endif %}
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+        {% for f in header_fields %}
+          <div>
+            <label class="form-label">{{ f|cut:"_"|title }}</label>
+            {% with choices=choices_by_field|get_item:f %}
+              {% if f in header_date_fields %}
+                <input type="date" name="{{ f }}" class="input input-bordered w-full" value="{{ today|date:'Y-m-d' }}">
+              {% elif choices %}
+                <select name="{{ f }}" class="select select-bordered w-full">
+                  <option value="">—</option>
+                  {% for val, lab in choices %}
+                    <option value="{{ val }}">{{ lab }}</option>
+                  {% endfor %}
+                </select>
+              {% elif f == "crear_destino" %}
+                <input type="checkbox" name="crear_destino" class="checkbox checkbox-primary">
+              {% elif f in "observacion,motivo,causa" %}
+                <textarea name="{{ f }}" class="textarea textarea-bordered w-full" rows="2"></textarea>
+              {% else %}
+                <input type="text" name="{{ f }}" class="input input-bordered w-full">
+              {% endif %}
+            {% endwith %}
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if row_fields %}
+      <div class="alert alert-info mb-3">
+        <span>Los valores del encabezado se copian a todas las filas automáticamente. Puedes ajustar por fila.</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="table w-full text-sm">
+          <thead>
+            <tr>
+              <th style="width:50px">
+                <input id="chk-all" type="checkbox" class="checkbox checkbox-sm" checked>
+              </th>
+              <th>Código</th>
+              {% for f in row_fields %}
+                <th class="capitalize">{{ f|cut:"_"|title }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for ind in individuos %}
+            <tr class="{% cycle '' 'bg-base-200' %}">
+              <td>
+                <input type="checkbox" name="row-{{ ind.id }}-include" class="checkbox checkbox-sm" checked>
+              </td>
+              <td class="font-medium">{{ ind.codigo }}</td>
+
+              {% for f in row_fields %}
+                <td>
+                  {% with choices=choices_by_field|get_item:f %}
+                    {% if choices %}
+                      <select name="row-{{ ind.id }}-{{ f }}" class="select select-bordered select-sm w-full">
+                        <option value="">—</option>
+                        {% for val, lab in choices %}
+                          <option value="{{ val }}">{{ lab }}</option>
+                        {% endfor %}
+                      </select>
+                    {% elif f == "peso" %}
+                      <input type="number" step="0.01" min="0" name="row-{{ ind.id }}-peso" class="input input-bordered input-sm w-full">
+                    {% elif f == "baja" %}
+                      <input type="checkbox" name="row-{{ ind.id }}-baja" class="checkbox checkbox-sm">
+                    {% else %}
+                      <input type="text" name="row-{{ ind.id }}-{{ f }}" class="input input-bordered input-sm w-full">
+                    {% endif %}
+                  {% endwith %}
+                </td>
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      <div class="mt-4 flex gap-2">
+        <button class="btn btn-primary">Aplicar</button>
+        {% if grupo_id %}
+          <a class="btn btn-ghost" href="{% url 'groups:detail' grupo_id %}">Cancelar</a>
+        {% else %}
+          <a class="btn btn-ghost" href="{% url 'animals:individuos_list' %}">Cancelar</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  const headerFields = {{ header_fields|safe }};
+  function syncDown(name, val) {
+    const inputs = document.querySelectorAll(`[name^="row-"][name$="-${name}"]`);
+    inputs.forEach(el => {
+      if (el.type === "checkbox") {
+        el.checked = !!val && (val === "on" || val === true);
+      } else {
+        if (val !== null && val !== undefined) el.value = val;
+      }
+    });
+  }
+  headerFields.forEach(hf => {
+    const el = document.querySelector(`[name="${hf}"]`);
+    if (!el) return;
+    el.addEventListener("change", e => {
+      const v = (e.target.type === "checkbox") ? (e.target.checked ? "on" : "") : e.target.value;
+      syncDown(hf, v);
+    });
+  });
+  const chkAll = document.getElementById("chk-all");
+  if (chkAll) {
+    chkAll.addEventListener("change", e => {
+      document.querySelectorAll('input[name$="-include"]').forEach(c => c.checked = e.target.checked);
+    });
+  }
+})();
+</script>
+{% endblock %}

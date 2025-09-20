@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <h2 class="card-title">Grupo {{ grupo.codigo }}</h2>
+        <p class="text-slate-500 text-sm">
+          Tipo: <b>{{ grupo.get_tipo_display }}</b> ·
+          Fase: <b>{{ grupo.get_fase_display }}</b> ·
+          Inicio: <b>{{ grupo.fecha_inicio|date:"d/m/Y" }}</b>
+          {% if grupo.fecha_fin %} · Fin: <b>{{ grupo.fecha_fin|date:"d/m/Y" }}</b>{% endif %}
+        </p>
+      </div>
+
+      <div class="flex gap-2">
+        <a class="btn btn-success btn-sm" href="{% url 'groups:checklist_hoy_default' grupo.id %}">✅ Checklist de hoy</a>
+        <a class="btn btn-ghost btn-sm" href="{% url 'groups:list' %}">← Volver a grupos</a>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-3 mt-3">
+      <div class="rounded-xl border p-4">
+        <div class="text-sm text-slate-500">Animales iniciales</div>
+        <div class="text-2xl font-semibold">{{ grupo.animales_iniciales }}</div>
+      </div>
+      <div class="rounded-xl border p-4">
+        <div class="text-sm text-slate-500">Animales actuales</div>
+        <div class="text-2xl font-semibold">{{ grupo.animales_actuales }}</div>
+      </div>
+      <div class="rounded-xl border p-4">
+        <div class="text-sm text-slate-500">Fase del grupo</div>
+        <div class="text-2xl font-semibold">{{ grupo.get_fase_display }}</div>
+      </div>
+    </div>
+
+    <!-- Form quitar UNO (oculto) -->
+    <form id="remove-one-form" method="post" style="display:none;">{% csrf_token %}</form>
+    <!-- Form quitar VARIOS (oculto) -->
+    <form id="remove-bulk-form" method="post" action="{% url 'groups:members_bulk_remove' grupo.id %}" style="display:none;">
+      {% csrf_token %}
+    </form>
+
+    {% if tipo_label == "Hembras" %}
+      <form method="post" action="{% url 'repro:hembra_bulk_from_group' grupo.id %}" id="bulkFormH" class="mt-4">
+        {% csrf_token %}
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="text-sm text-slate-600">Seleccionadas: <span id="bulkCountH">0</span></div>
+          <div class="flex items-center gap-2">
+            <a href="{% url 'groups:members_add' grupo.id %}" class="btn btn-sm">➕ Añadir miembros</a>
+            <button type="button" id="btn-remove-bulk" class="btn btn-error btn-sm btn-outline">Quitar seleccionados</button>
+            <select name="accion" class="select select-sm select-bordered">
+              <option value="">— Acción —</option>
+              <option value="servicio">Servicio (IA/Monta)</option>
+              <option value="chequeo">Chequeo de gestación</option>
+              <option value="movimiento">Movimiento</option>
+              <option value="parto">Parto</option>
+              <option value="destete">Destete</option>
+              <option value="bcs">BCS</option>
+              <option value="salud">Salud</option>
+            </select>
+            <button class="btn btn-sm btn-primary" type="submit">Continuar</button>
+          </div>
+        </div>
+    {% endif %}
+
+    {% if tipo_label == "Individuos" %}
+      <form method="post" action="{% url 'animals:ind_bulk_from_group' grupo.id %}" id="bulkFormI" class="mt-4">
+        {% csrf_token %}
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div class="text-sm text-slate-600">Seleccionadas: <span id="bulkCountI">0</span></div>
+          <div class="flex items-center gap-2">
+            <a href="{% url 'groups:members_add' grupo.id %}" class="btn btn-sm">➕ Añadir miembros</a>
+            <button type="button" id="btn-remove-bulk" class="btn btn-error btn-sm btn-outline">Quitar seleccionados</button>
+            <select name="accion" class="select select-sm select-bordered">
+              <option value="">— Acción —</option>
+              <option value="pesaje">Pesaje</option>
+              <option value="tratamiento">Tratamiento/Vacunación</option>
+              <option value="mov_fase">Movimiento de fase</option>
+              <option value="mortalidad">Mortalidad</option>
+              <option value="transferencia">Transferencia de grupo</option>
+              <option value="venta">Venta/Salida</option>
+            </select>
+            <button class="btn btn-sm btn-primary" type="submit">Continuar</button>
+          </div>
+        </div>
+    {% endif %}
+
+    <div class="overflow-x-auto mt-3">
+      <table class="table table-zebra w-full text-sm">
+        <thead>
+          <tr>
+            {% if tipo_label in "Hembras,Individuos" %}
+              <th class="w-10"><input type="checkbox" id="chk-all" class="checkbox checkbox-sm" /></th>
+            {% endif %}
+            <th>Código</th>
+            <th class="hidden md:table-cell">
+              {% if tipo_label == "Individuos" %}Fase{% elif tipo_label == "Hembras" %}Estado{% else %}—{% endif %}
+            </th>
+            <th class="hidden md:table-cell">Entrada</th>
+            {% if tipo_label == "Hembras" %}
+              <th class="hidden md:table-cell">Partos previos</th>
+            {% endif %}
+            <th class="w-44 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for it in members %}
+            <tr>
+              {% if tipo_label in "Hembras,Individuos" %}
+                <td><input type="checkbox" class="chk-item checkbox checkbox-sm checkbox-primary" name="ids" value="{{ it.id }}"></td>
+              {% endif %}
+
+              <td class="font-medium">{{ it.codigo }}</td>
+
+              <td class="hidden md:table-cell">
+                {% if tipo_label == "Individuos" %}
+                  {{ it.get_fase_display }}
+                {% elif tipo_label == "Hembras" %}
+                  {{ it.estado|default:"—" }}
+                {% else %}—{% endif %}
+              </td>
+
+              <td class="hidden md:table-cell">
+                {% if tipo_label == "Individuos" %}
+                  {% if it.fecha_llegada %}{{ it.fecha_llegada|date:"d/m/Y" }}
+                  {% elif it.fecha_nac %}{{ it.fecha_nac|date:"d/m/Y" }}
+                  {% else %}—{% endif %}
+                {% elif tipo_label == "Hembras" %}
+                  {% if it.fecha_entrada %}{{ it.fecha_entrada|date:"d/m/Y" }}
+                  {% elif it.fecha_nac %}{{ it.fecha_nac|date:"d/m/Y" }}
+                  {% else %}—{% endif %}
+                {% else %}
+                  {% if it.fecha_entrada %}{{ it.fecha_entrada|date:"d/m/Y" }}{% else %}—{% endif %}
+                {% endif %}
+              </td>
+
+              {% if tipo_label == "Hembras" %}
+                <td class="hidden md:table-cell">{{ it.partos_previos|default:"0" }}</td>
+              {% endif %}
+
+              <td class="text-right">
+                  <div class="flex gap-2 justify-end">
+                    {% if tipo_label == "Hembras" %}
+                      <a href="{% url 'repro:hembra_detalle' it.id %}" class="btn btn-outline btn-xs">🔁 Flujo</a>
+                      <a href="{% url 'animals:hembras_edit' it.id %}" class="btn btn-outline btn-xs">✏️ Editar</a>
+                    {% elif tipo_label == "Individuos" %}
+                      <a href="{% url 'animals:individuos_detail' it.id %}" class="btn btn-outline btn-xs">👁 Ver</a>
+                      <a href="{% url 'animals:individuos_edit' it.id %}" class="btn btn-outline btn-xs">✏️ Editar</a>
+                    {% endif %}
+                
+                    <button
+                      type="button"
+                      class="btn btn-error btn-xs btn-outline"
+                      data-remove-url="{% url 'groups:member_remove' grupo.id it.id %}"
+                      data-code="{{ it.codigo }}">
+                      Quitar
+                    </button>
+                  </div>
+              </td>
+
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center text-slate-500 py-6">Sin miembros en este grupo.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if tipo_label == "Hembras" %}</form>{% endif %}
+    {% if tipo_label == "Individuos" %}</form>{% endif %}
+
+    <div class="mt-8">
+      <h3 class="font-semibold mb-2">Historial de acciones</h3>
+      <ul class="divide-y">
+        {% for log in action_logs %}
+          <li class="py-2 text-sm">
+            <b>{{ log.get_accion_display }}</b> · {{ log.fecha|date:"d/m/Y H:i" }} · {{ log.n_animales }} animales
+            {% if log.usuario %} · por {{ log.usuario }}{% endif %}
+          </li>
+        {% empty %}
+          <li class="py-2 text-slate-500 text-sm">Sin acciones registradas.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const all = document.getElementById('chk-all');
+  const items = () => Array.from(document.querySelectorAll('.chk-item'));
+  const countH = document.getElementById('bulkCountH');
+  const countI = document.getElementById('bulkCountI');
+
+  function refresh(){
+    const n = items().filter(x=>x.checked).length;
+    if (countH) countH.textContent = n;
+    if (countI) countI.textContent = n;
+  }
+  if (all) all.addEventListener('change', () => { items().forEach(x => x.checked = all.checked); refresh(); });
+  items().forEach(x => x.addEventListener('change', refresh));
+  refresh();
+
+  // Quitar UNO (POST)
+  const removeForm = document.getElementById('remove-one-form');
+  document.querySelectorAll('button[data-remove-url]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const code = btn.dataset.code || 'este miembro';
+      if (!confirm(`Quitar ${code} del grupo?`)) return;
+      removeForm.action = btn.dataset.removeUrl;
+      removeForm.submit();
+    });
+  });
+
+  // Quitar VARIOS (POST)
+  const bulkForm = document.getElementById('remove-bulk-form');
+  const bulkBtn = document.getElementById('btn-remove-bulk');
+  if (bulkBtn) {
+    bulkBtn.addEventListener('click', () => {
+      const selected = items().filter(x=>x.checked).map(x=>x.value);
+      if (!selected.length) { alert("No hay seleccionados."); return; }
+      if (!confirm(`Quitar ${selected.length} miembro(s) del grupo?`)) return;
+      // recrear inputs hidden
+      while (bulkForm.firstChild) bulkForm.removeChild(bulkForm.firstChild);
+      const csrf = document.createElement('input'); csrf.type='hidden'; csrf.name='csrfmiddlewaretoken'; csrf.value='{{ csrf_token }}';
+      bulkForm.appendChild(csrf);
+      selected.forEach(id => {
+        const inp = document.createElement('input');
+        inp.type = 'hidden'; inp.name = 'ids'; inp.value = id;
+        bulkForm.appendChild(inp);
+      });
+      bulkForm.submit();
+    });
+  }
+})();
+</script>
+{% endblock %}

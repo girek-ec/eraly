@@ -1,0 +1,47 @@
+{% comment %} Reutilizable para cualquier Create/UpdateView {% endcomment %}
+<div class="mb-3">
+  <a href="{{ back_url|default:'/' }}" class="btn btn-ghost btn-sm">← Volver</a>
+</div>
+
+<div class="card bg-base-100 shadow-xl border border-base-200">
+  <div class="card-body">
+    <h2 class="card-title">{{ title }}</h2>
+
+    <form method="post" enctype="multipart/form-data" class="mt-4">
+      {% csrf_token %}
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for field in form.visible_fields %}
+          <label class="form-control w-full {% if field.field.widget.input_type == 'checkbox' %}md:col-span-2{% endif %}">
+            <div class="label">
+              <span class="label-text">{{ field.label }}</span>
+            </div>
+
+            {% if field.field.widget.input_type == 'checkbox' %}
+              <input type="checkbox"
+                     name="{{ field.html_name }}"
+                     id="{{ field.id_for_label }}"
+                     class="checkbox checkbox-primary"
+                     {% if field.value %}checked{% endif %}/>
+            {% else %}
+              {{ field }}
+            {% endif %}
+
+            {% if field.help_text %}
+              <div class="label"><span class="label-text-alt">{{ field.help_text }}</span></div>
+            {% endif %}
+
+            {% for e in field.errors %}
+              <div class="text-error text-sm mt-1">{{ e }}</div>
+            {% endfor %}
+          </label>
+        {% endfor %}
+      </div>
+
+      <div class="flex justify-end gap-2 mt-6">
+        <a href="{{ back_url|default:'/' }}" class="btn btn-outline">Cancelar</a>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>

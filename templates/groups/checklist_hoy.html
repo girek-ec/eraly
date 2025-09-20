@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-6xl mx-auto">
+  <!-- ENCABEZADO --><!-- BARRA DE SELECCIÓN (GET) -->
+  <form method="get" class="mb-3 rounded-2xl border bg-white shadow-sm p-3 md:p-4 flex flex-wrap items-end gap-3">
+    <div class="w-full sm:w-auto">
+      <label class="label"><span class="label-text">Lote / Grupo</span></label>
+      <!-- usamos el form ya inicializado -->
+      {{ selector.grupo }}
+    </div>
+
+    <div class="w-full sm:w-auto">
+      <label class="label"><span class="label-text">Fecha</span></label>
+      {{ selector.fecha }}
+    </div>
+
+    <div class="w-full sm:w-auto">
+      <label class="label"><span class="label-text">Turno</span></label>
+      {{ selector.turno }}
+    </div>
+
+    <div class="w-full sm:w-auto">
+      <button class="btn btn-secondary rounded-xl mt-6 sm:mt-0">Aplicar</button>
+    </div>
+  </form>
+
+
+  <!-- TABLA CHECKLIST (POST) -->
+  <div class="rounded-2xl border bg-white shadow-sm">
+    <form method="post" class="p-3 md:p-4">
+      {% csrf_token %}
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead>
+            <tr class="text-left text-slate-500">
+              <th class="py-2 pr-3">#</th>
+              <th class="py-2 pr-3">Item</th>
+              <th class="py-2 pr-3">Hecho</th>
+              <th class="py-2 pr-3">Valor</th>
+              <th class="py-2 pr-3">Observación</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in marks %}
+              <tr class="border-t">
+                <td class="py-2 pr-3 text-slate-400">{{ forloop.counter }}</td>
+                <td class="py-2 pr-3">{{ m.item.texto }}</td>
+                <td class="py-2 pr-3">
+                  <input type="checkbox" name="item_{{ m.item.id }}_done"
+                         class="checkbox checkbox-primary align-middle"
+                         {% if m.done %}checked{% endif %}>
+                </td>
+                <td class="py-2 pr-3">
+                  {% if m.item.es_numero %}
+                    <input type="number" step="0.01" name="item_{{ m.item.id }}_val"
+                           value="{{ m.valor_numerico|default_if_none:'' }}"
+                           class="input input-bordered w-36">
+                  {% else %}
+                    <span class="text-slate-400">—</span>
+                  {% endif %}
+                </td>
+                <td class="py-2 pr-3">
+                  <input type="text" name="item_{{ m.item.id }}_obs"
+                         value="{{ m.observacion }}"
+                         class="input input-bordered w-full"
+                         placeholder="Opcional">
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 flex items-center gap-2">
+        <button type="submit" class="btn bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl">
+          Guardar
+        </button>
+        <a href="javascript:history.back()" class="btn border rounded-xl">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- (Opcional) auto-aplicar al cambiar selección -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const f = document.querySelector('form[method="get"]');
+  if (!f) return;
+  const autoSubmit = (el) => el && el.addEventListener('change', () => f.submit());
+  autoSubmit(f.querySelector('[name="grupo"]'));
+  autoSubmit(f.querySelector('[name="fecha"]'));
+  autoSubmit(f.querySelector('[name="turno"]'));
+});
+</script>
+{% endblock %}

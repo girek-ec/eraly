@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es" data-theme="emerald">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{{ app_name }}{% block title %}{% endblock %}</title>
+
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- DaisyUI -->
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet">
+  <!-- Iconos Phosphor (SOLO una vez) -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- Alpine.js -->
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <!-- Plotly -->
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <!-- Estado de layout -->
+  <script src="/static/js/menu.js"></script>
+
+  <style>
+    [x-cloak]{display:none!important;}
+    /* Tarjetas tipo botón (tiles) */
+    .tile {
+      display:flex; align-items:center; gap:.75rem;
+      padding:.75rem; border-radius:0.75rem;
+      border:1px solid rgb(226 232 240);
+      background:white; transition: box-shadow .2s, transform .2s;
+    }
+    .tile:hover { box-shadow: 0 8px 24px rgba(2,6,23,.07); transform: translateY(-1px); }
+    /* Badge circular para iconos */
+    .icon-badge {
+      display:inline-flex; width:42px; height:42px;
+      align-items:center; justify-content:center;
+      font-size:22px; border-radius:9999px; border:1px solid rgba(2,6,23,.05);
+    }
+    /* Enlaces sobrios del sidebar */
+    .side-link {
+      display:flex; align-items:center; gap:.625rem;
+      padding:.5rem .625rem; border-radius:.5rem;
+    }
+    .side-link:hover { background: rgb(248 250 252); }
+    /* Etiqueta de la bottom bar */
+    .btm-nav .btm-nav-label { font-size: .72rem; }
+  </style>
+</head>
+
+<body class="h-full bg-slate-50 text-slate-800"
+      x-data="menuState()"
+      :class="{'has-bottom': layout==='bottom'}">
+
+  {% include "partials/header.html" %}
+
+  {% if messages %}
+  <div class="max-w-7xl mx-auto mt-3 px-3 md:px-6">
+    {% for message in messages %}
+      <div class="alert {{ message.tags|default:'alert-info' }}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <div class="mx-auto max-w-7xl px-3 md:px-6">
+    <div class="grid md:grid-cols-12 gap-4">
+      <!-- Sidebar -->
+<aside class="md:col-span-3 lg:col-span-2 relative z-[60]"  x-show="layout==='side'" x-cloak style="overflow:visible;">
+  {% include "partials/sidebar.html" %}
+</aside>
+
+      <!-- Main -->
+<main :class="layout==='side' ? 'md:col-span-9 lg:col-span-10' : 'md:col-span-12'"
+      class="min-h-[70vh] pb-safe-bottom relative z-[10]">
+  {% block content %}{% endblock %}
+</main>
+    </div>
+  </div>
+
+  <!-- Barra inferior (cuando layout==='bottom'); centrada en pantallas grandes -->
+<div class="fixed bottom-0 left-0 right-0 border-t bg-base-100 z-[9999]"
+     x-show="layout==='bottom'" x-cloak style="overflow:visible;">
+  {% include "partials/bottombar.html" %}
+</div>
+
+  <!-- Ajuste dinámico del padding inferior del <main> según la altura real de la barra -->
+  <script>
+    (function(){
+      function adjustContentPadding(){
+        const bar  = document.querySelector('.js-bottombar');   // dentro del partial
+        const main = document.querySelector('main.pb-safe-bottom');
+        if(!bar || !main) return;
+        const h = bar.getBoundingClientRect().height || 0;
+        main.style.paddingBottom = `calc(${h}px + env(safe-area-inset-bottom, 0px))`;
+      }
+      window.addEventListener('load', adjustContentPadding);
+      window.addEventListener('resize', adjustContentPadding);
+      const ro = new ResizeObserver(adjustContentPadding);
+      const bar = document.querySelector('.js-bottombar');
+      if (bar) ro.observe(bar);
+    })();
+  </script>
+
+  <!-- Fallback mínimo si no carga el script/ResizeObserver -->
+  <style>
+    .has-bottom main.pb-safe-bottom{ padding-bottom: 64px; }
+    @media(min-width:768px){ .has-bottom main.pb-safe-bottom{ padding-bottom: 64px; } }
+  </style>
+</body>
+<style>
+  /* Asegura que el contenido normal nunca tape al sidebar */
+  main { z-index: 10 !important; position: relative; }
+  aside { z-index: 60 !important; position: relative; }
+</style>
+</html>

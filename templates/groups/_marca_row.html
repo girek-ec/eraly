@@ -1,0 +1,11 @@
+<tr id="m{{ m.id }}">
+  <td class="w-10">
+    <form hx-post="{% url 'groups:toggle_marca' m.id %}" hx-target="#m{{ m.id }}" hx-swap="outerHTML">
+      {% csrf_token %}
+      <button class="btn btn-xs {{ m.done|yesno:'btn-success,btn-ghost' }}" title="Marcar/Desmarcar">✔</button>
+    </form>
+  </td>
+  <td>{{ m.item.texto }}</td>
+  <td>{{ m.valor|default:"—" }}</td>
+  <td>{{ m.obs|default:"" }}</td>
+</tr>
